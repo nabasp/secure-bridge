@@ -206,3 +206,30 @@ describe('SecureSession mode 2 specifics', () => {
     expect((error as Error).message).not.toContain('hunter')
   })
 })
+
+describe('concurrency', () => {
+  it('racing duplicate messages cannot both pass replay protection', async () => {
+    const { webSession, nativeSession } = await makePair(1)
+    const wire = await webSession.seal('"racy"')
+    // fire both opens without awaiting in between: without per-session
+    // serialization both would pass the side-effect-free replay check
+    const results = await Promise.allSettled([nativeSession.open(wire), nativeSession.open(wire)])
+    const fulfilled = results.filter((r) => r.status === 'fulfilled')
+    const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+    expect(fulfilled).toHaveLength(1)
+    expect(rejected).toHaveLength(1)
+    expect(rejected[0]!.reason).toMatchObject({ code: 'INVALID_SEQUENCE' })
+  })
+
+  it('concurrent seals produce strictly increasing seq in send order', async () => {
+    const { webSession, nativeSession } = await makePair(1)
+    const wires = await Promise.all([
+      webSession.seal('"a"'),
+      webSession.seal('"b"'),
+      webSession.seal('"c"'),
+    ])
+    const seqs = wires.map((w) => (JSON.parse(w) as { seq: number }).seq)
+    expect(seqs).toEqual([1, 2, 3])
+    for (const wire of wires) await nativeSession.open(wire)
+  })
+})

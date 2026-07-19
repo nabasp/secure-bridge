@@ -88,6 +88,8 @@ export class SecureSession<KH> {
   private sendSeq = 0
   private consecutiveFailures = 0
   private terminated = false
+  private sealQueue: Promise<void> = Promise.resolve()
+  private openQueue: Promise<void> = Promise.resolve()
 
   constructor(init: SecureSessionInit<KH>) {
     this.provider = init.provider
@@ -127,8 +129,20 @@ export class SecureSession<KH> {
     return this.sendSeq >= REKEY_MESSAGE_LIMIT - 1
   }
 
-  /** Seal an already-serialized payload into a canonical wire envelope. */
-  async seal(payloadJson: string): Promise<string> {
+  /**
+   * Seal an already-serialized payload into a canonical wire envelope.
+   * Serialized per session so concurrent sends leave in seq order.
+   */
+  seal(payloadJson: string): Promise<string> {
+    const task = this.sealQueue.then(() => this.sealNow(payloadJson))
+    this.sealQueue = task.then(
+      () => undefined,
+      () => undefined,
+    )
+    return task
+  }
+
+  private async sealNow(payloadJson: string): Promise<string> {
     const keys = this.requireOpen()
     if (byteLengthUtf8(payloadJson) > this.limits.maxMessageBytes) {
       throw bridgeError('PAYLOAD_TOO_LARGE')
@@ -172,8 +186,25 @@ export class SecureSession<KH> {
     return encodeEnvelope(header, toBase64(mac), wirePayload)
   }
 
-  /** Validate and open a received wire envelope. Throws BridgeError on any rejection. */
-  async open(raw: string): Promise<OpenedMessage> {
+  /**
+   * Validate and open a received wire envelope. Throws BridgeError on any
+   * rejection.
+   *
+   * Processing is strictly serialized per session: the replay check is
+   * side-effect-free until the MAC verifies, so two copies of the same
+   * message validated concurrently could otherwise both pass the check
+   * before either commits — a race that would defeat replay protection.
+   */
+  open(raw: string): Promise<OpenedMessage> {
+    const task = this.openQueue.then(() => this.openNow(raw))
+    this.openQueue = task.then(
+      () => undefined,
+      () => undefined,
+    )
+    return task
+  }
+
+  private async openNow(raw: string): Promise<OpenedMessage> {
     const keys = this.requireOpen()
 
     // 1. Cheap size guard before parsing (UTF-16 length lower-bounds UTF-8 bytes).

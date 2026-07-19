@@ -1,7 +1,14 @@
 /**
  * @secure-bridge/web — browser SDK for Secure Bridge.
  *
- * Uses WebCrypto (SubtleCrypto) exclusively. Takes no security-relevant
- * configuration: origins, mode, and limits live on the native side only.
+ * WebCrypto only, zero runtime dependencies, no security-relevant options:
+ * origins, mode, and limits are configured on the native side.
  */
-export const SDK_NAME = '@secure-bridge/web' as const
+export { createBridge, type Bridge, type CreateBridgeOptions, type RequestOptions } from './bridge'
+export { detectNativeHost } from './channel'
+export {
+  BridgeError,
+  isBridgeError,
+  type BridgeErrorCode,
+  type SessionState,
+} from '@secure-bridge/core'

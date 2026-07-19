@@ -32,6 +32,7 @@ import {
   encodeHandshake,
   encodeReady,
   isReady,
+  decodeReady,
 } from './messages'
 
 export interface HandshakeResult<KH> {
@@ -39,6 +40,8 @@ export interface HandshakeResult<KH> {
   version: number
   mode: ProtocolMode
   keys: SessionKeys<KH>
+  /** Single-use token issued by native for reconnect continuity (web role only). */
+  resumptionToken?: string
 }
 
 function uuidFrom(provider: CryptoProvider<unknown>): string {
@@ -135,8 +138,16 @@ export class WebHandshake<KH> {
     if (this.state !== 'finished-sent' || this.keys === null || !isReady(readyRaw)) {
       throw this.fail('READY expected.')
     }
+    const ready = decodeReady(readyRaw)
     this.state = 'complete'
-    return { sessionId: this.sessionId, version: this.version, mode: this.mode, keys: this.keys }
+    const result: HandshakeResult<KH> = {
+      sessionId: this.sessionId,
+      version: this.version,
+      mode: this.mode,
+      keys: this.keys,
+    }
+    if (ready.resumptionToken !== undefined) result.resumptionToken = ready.resumptionToken
+    return result
   }
 
   private transcript(): Uint8Array {
@@ -153,6 +164,8 @@ export interface NativeHandshakeConfig {
   mode: ProtocolMode
   /** Validate + consume a resumption token; return false to reject. */
   onResumptionToken?: (token: string) => boolean
+  /** Issue a fresh single-use resumption token to embed in READY. */
+  issueResumptionToken?: () => string
 }
 
 type NativeState = 'created' | 'handshake-sent' | 'complete' | 'failed'
@@ -231,7 +244,11 @@ export class NativeHandshake<KH> {
     this.state = 'complete'
     return {
       finishedRaw: encodeFinished({ transcriptMac: toBase64(mac) }),
-      readyRaw: encodeReady(),
+      readyRaw: encodeReady(
+        this.config.issueResumptionToken === undefined
+          ? undefined
+          : { resumptionToken: this.config.issueResumptionToken() },
+      ),
       result: {
         sessionId: this.sessionId,
         version: this.version,

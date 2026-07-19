@@ -59,8 +59,20 @@ export function encodeFinished(msg: FinishedMessage): string {
   return `{"type":"FINISHED","transcriptMac":"${msg.transcriptMac}"}`
 }
 
-export function encodeReady(): string {
-  return '{"type":"READY"}'
+export interface ReadyMessage {
+  /**
+   * Optional single-use resumption token for logical continuity on
+   * reconnect. Like keyMaterial in HANDSHAKE, its confidentiality rests on
+   * the platform channel's origin binding at bootstrap; presenting it always
+   * triggers a fresh handshake with fresh keys.
+   */
+  resumptionToken?: string
+}
+
+export function encodeReady(msg?: ReadyMessage): string {
+  return msg?.resumptionToken === undefined
+    ? '{"type":"READY"}'
+    : `{"type":"READY","resumptionToken":"${msg.resumptionToken}"}`
 }
 
 function parseObject(raw: string, expectedType: string): Record<string, unknown> {
@@ -154,7 +166,26 @@ export function decodeFinished(raw: string): FinishedMessage {
 }
 
 export function isReady(raw: string): boolean {
-  return raw === encodeReady()
+  try {
+    decodeReady(raw)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function decodeReady(raw: string): ReadyMessage {
+  const obj = parseObject(raw, 'READY')
+  const token = obj['resumptionToken']
+  if (token !== undefined && !isB64(token)) {
+    throw bridgeError('HANDSHAKE_FAILED', 'Malformed READY message.')
+  }
+  const msg: ReadyMessage = {}
+  if (typeof token === 'string') msg.resumptionToken = token
+  if (encodeReady(msg) !== raw) {
+    throw bridgeError('HANDSHAKE_FAILED', 'READY message encoding is not canonical.')
+  }
+  return msg
 }
 
 /** Peek at the `type` field of an incoming pre-session message. */

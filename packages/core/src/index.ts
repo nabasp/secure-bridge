@@ -73,6 +73,7 @@ export {
   encodeHandshake,
   encodeFinished,
   encodeReady,
+  decodeReady,
   decodeConnect,
   decodeHandshake,
   decodeFinished,
@@ -81,6 +82,7 @@ export {
   type ConnectMessage,
   type HandshakeMessage,
   type FinishedMessage,
+  type ReadyMessage,
 } from './handshake/messages'
 
 export {
