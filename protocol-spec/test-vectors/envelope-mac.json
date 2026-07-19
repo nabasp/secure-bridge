@@ -1,0 +1,77 @@
+{
+  "description": "HMAC-SHA256 over the canonical envelope with mac=\"\". macInput and wire are the exact canonical bytes (UTF-8).",
+  "cases": [
+    {
+      "name": "simple-object-w2n",
+      "direction": "w2n",
+      "kMac": "AjdbYxxWwneTfAulZtphyPSW9KQHHgsem144afFaNNQ=",
+      "header": {
+        "protocol": "SB1",
+        "version": 1,
+        "sessionId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+        "messageId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "seq": 1,
+        "timestamp": 1720000000000,
+        "nonce": "teleUtoDSx0RlKvY"
+      },
+      "payloadJson": "{\"event\":\"ready\"}",
+      "macInput": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"messageId\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\"seq\":1,\"timestamp\":1720000000000,\"nonce\":\"teleUtoDSx0RlKvY\",\"mac\":\"\",\"payload\":{\"event\":\"ready\"}}",
+      "expectedMac": "YnCcG5YL+bfQMGGrtjPy8YZTEaR7OnQT4JQkyE9AhJo=",
+      "wire": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"messageId\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\"seq\":1,\"timestamp\":1720000000000,\"nonce\":\"teleUtoDSx0RlKvY\",\"mac\":\"YnCcG5YL+bfQMGGrtjPy8YZTEaR7OnQT4JQkyE9AhJo=\",\"payload\":{\"event\":\"ready\"}}"
+    },
+    {
+      "name": "nested-payload-n2w",
+      "direction": "n2w",
+      "kMac": "001WDOWnEETsVrbDiZGJ5ECn1PYNHq64XIfdh8LrROg=",
+      "header": {
+        "protocol": "SB1",
+        "version": 1,
+        "sessionId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+        "messageId": "9b2b6f5c-6f0a-4a1e-8b2f-000000000002",
+        "seq": 42,
+        "timestamp": 1720000060500,
+        "nonce": "upeyC2Zvjai75x9F"
+      },
+      "payloadJson": "{\"user\":{\"id\":7,\"name\":\"Ada\"},\"roles\":[\"admin\",\"dev\"],\"active\":true}",
+      "macInput": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"messageId\":\"9b2b6f5c-6f0a-4a1e-8b2f-000000000002\",\"seq\":42,\"timestamp\":1720000060500,\"nonce\":\"upeyC2Zvjai75x9F\",\"mac\":\"\",\"payload\":{\"user\":{\"id\":7,\"name\":\"Ada\"},\"roles\":[\"admin\",\"dev\"],\"active\":true}}",
+      "expectedMac": "3E4DWJj39vinvpF/hpQuf+63xZrbiqXm/PWQRNwyOSA=",
+      "wire": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"messageId\":\"9b2b6f5c-6f0a-4a1e-8b2f-000000000002\",\"seq\":42,\"timestamp\":1720000060500,\"nonce\":\"upeyC2Zvjai75x9F\",\"mac\":\"3E4DWJj39vinvpF/hpQuf+63xZrbiqXm/PWQRNwyOSA=\",\"payload\":{\"user\":{\"id\":7,\"name\":\"Ada\"},\"roles\":[\"admin\",\"dev\"],\"active\":true}}"
+    },
+    {
+      "name": "unicode-payload-w2n",
+      "direction": "w2n",
+      "kMac": "AjdbYxxWwneTfAulZtphyPSW9KQHHgsem144afFaNNQ=",
+      "header": {
+        "protocol": "SB1",
+        "version": 1,
+        "sessionId": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeffff",
+        "messageId": "11111111-2222-4333-8444-555555555555",
+        "seq": 1000000,
+        "timestamp": 1720000123456,
+        "nonce": "N3hVkySsDwpvSTrZ"
+      },
+      "payloadJson": "{\"text\":\"héllo wörld \\u00e9 ☃\",\"n\":-3.5,\"nil\":null}",
+      "macInput": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeffff\",\"messageId\":\"11111111-2222-4333-8444-555555555555\",\"seq\":1000000,\"timestamp\":1720000123456,\"nonce\":\"N3hVkySsDwpvSTrZ\",\"mac\":\"\",\"payload\":{\"text\":\"héllo wörld \\u00e9 ☃\",\"n\":-3.5,\"nil\":null}}",
+      "expectedMac": "ivtpgM5aqjDfBIrgHZcJeB5rssvMRzx859SDNQofKv8=",
+      "wire": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeffff\",\"messageId\":\"11111111-2222-4333-8444-555555555555\",\"seq\":1000000,\"timestamp\":1720000123456,\"nonce\":\"N3hVkySsDwpvSTrZ\",\"mac\":\"ivtpgM5aqjDfBIrgHZcJeB5rssvMRzx859SDNQofKv8=\",\"payload\":{\"text\":\"héllo wörld \\u00e9 ☃\",\"n\":-3.5,\"nil\":null}}"
+    },
+    {
+      "name": "payload-containing-mac-key-n2w",
+      "direction": "n2w",
+      "kMac": "001WDOWnEETsVrbDiZGJ5ECn1PYNHq64XIfdh8LrROg=",
+      "header": {
+        "protocol": "SB1",
+        "version": 1,
+        "sessionId": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeffff",
+        "messageId": "11111111-2222-4333-8444-666666666666",
+        "seq": 2,
+        "timestamp": 1720000000001,
+        "nonce": "pCYTNFVLeMKf3MTE"
+      },
+      "payloadJson": "{\"mac\":\"decoy\",\"payload\":\"decoy\"}",
+      "macInput": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeffff\",\"messageId\":\"11111111-2222-4333-8444-666666666666\",\"seq\":2,\"timestamp\":1720000000001,\"nonce\":\"pCYTNFVLeMKf3MTE\",\"mac\":\"\",\"payload\":{\"mac\":\"decoy\",\"payload\":\"decoy\"}}",
+      "expectedMac": "1HafsJ9tHxk1HBfkXA84x6Mo7VS2ijaovluoDn43gdI=",
+      "wire": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeffff\",\"messageId\":\"11111111-2222-4333-8444-666666666666\",\"seq\":2,\"timestamp\":1720000000001,\"nonce\":\"pCYTNFVLeMKf3MTE\",\"mac\":\"1HafsJ9tHxk1HBfkXA84x6Mo7VS2ijaovluoDn43gdI=\",\"payload\":{\"mac\":\"decoy\",\"payload\":\"decoy\"}}"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "description": "Replay-window decisions. expect: accept | timestamp | sequence | nonce (checked in that order). State updates only on accept.",
+  "cases": [
+    {
+      "name": "happy-path-with-gap",
+      "windowMs": 60000,
+      "steps": [
+        {
+          "seq": 1,
+          "nonce": "n-01",
+          "timestamp": 100000,
+          "now": 100000,
+          "expect": "accept"
+        },
+        {
+          "seq": 2,
+          "nonce": "n-02",
+          "timestamp": 100100,
+          "now": 100150,
+          "expect": "accept"
+        },
+        {
+          "seq": 5,
+          "nonce": "n-05",
+          "timestamp": 100200,
+          "now": 100250,
+          "expect": "accept"
+        },
+        {
+          "seq": 6,
+          "nonce": "n-06",
+          "timestamp": 100300,
+          "now": 100300,
+          "expect": "accept"
+        }
+      ]
+    },
+    {
+      "name": "replay-and-decrease-rejected",
+      "windowMs": 60000,
+      "steps": [
+        {
+          "seq": 1,
+          "nonce": "n-01",
+          "timestamp": 100000,
+          "now": 100000,
+          "expect": "accept"
+        },
+        {
+          "seq": 1,
+          "nonce": "n-99",
+          "timestamp": 100100,
+          "now": 100100,
+          "expect": "sequence"
+        },
+        {
+          "seq": 3,
+          "nonce": "n-03",
+          "timestamp": 100200,
+          "now": 100200,
+          "expect": "accept"
+        },
+        {
+          "seq": 2,
+          "nonce": "n-02",
+          "timestamp": 100300,
+          "now": 100300,
+          "expect": "sequence"
+        },
+        {
+          "seq": 4,
+          "nonce": "n-01",
+          "timestamp": 100400,
+          "now": 100400,
+          "expect": "nonce"
+        }
+      ]
+    },
+    {
+      "name": "timestamp-window",
+      "windowMs": 60000,
+      "steps": [
+        {
+          "seq": 1,
+          "nonce": "n-01",
+          "timestamp": 40000,
+          "now": 100000,
+          "expect": "accept"
+        },
+        {
+          "seq": 1,
+          "nonce": "n-01",
+          "timestamp": 40001,
+          "now": 100000,
+          "expect": "sequence"
+        },
+        {
+          "seq": 2,
+          "nonce": "n-02",
+          "timestamp": 170000,
+          "now": 100000,
+          "expect": "timestamp"
+        },
+        {
+          "seq": 3,
+          "nonce": "n-03",
+          "timestamp": 100000,
+          "now": 100000,
+          "expect": "accept"
+        }
+      ]
+    },
+    {
+      "name": "eviction-allows-old-nonce-after-window",
+      "windowMs": 1000,
+      "steps": [
+        {
+          "seq": 1,
+          "nonce": "n-a",
+          "timestamp": 1000,
+          "now": 1000,
+          "expect": "accept"
+        },
+        {
+          "seq": 2,
+          "nonce": "n-a",
+          "timestamp": 1500,
+          "now": 1500,
+          "expect": "nonce"
+        },
+        {
+          "seq": 3,
+          "nonce": "n-fresh",
+          "timestamp": 5000,
+          "now": 5000,
+          "expect": "accept"
+        },
+        {
+          "seq": 4,
+          "nonce": "n-a",
+          "timestamp": 5100,
+          "now": 5100,
+          "expect": "accept"
+        }
+      ]
+    }
+  ]
+}

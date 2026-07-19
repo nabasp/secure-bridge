@@ -1,0 +1,25 @@
+{
+  "description": "FINISHED transcript MACs: HMAC-SHA256 over utf8(connect)||utf8(handshake). Web FINISHED keyed with k_mac_w2n, native FINISHED with k_mac_n2w; keys derived from the randoms embedded in the messages.",
+  "cases": [
+    {
+      "name": "mode1",
+      "mode": 1,
+      "connect": "{\"type\":\"CONNECT\",\"protocol\":\"SB1\",\"supportedVersions\":[1],\"clientRandom\":\"1DQaoQ+h54DvtgvcK9sphzahpJpPC4dnAtIGHxc0cfA=\"}",
+      "handshake": "{\"type\":\"HANDSHAKE\",\"chosenVersion\":1,\"mode\":1,\"serverRandom\":\"rNeLxLoPkydPvyFKyD45ZDytSHckMDumAksRZlG9aW4=\",\"sessionId\":\"d0000000-1111-4222-8333-444455556660\",\"keyMaterial\":\"WE78llGiohx8mxz/dtfeCzlBI8JhGf06NFY1nzqHc1w=\"}",
+      "expectedWebFinishedMac": "PdEhSjIqv0mLxQyRDRKgglq0lSbInhqoAzjAOHj+L/k=",
+      "expectedNativeFinishedMac": "FE1/Uu57H9DUuWB459CW4snLrhFh/y0FtAJayse8CDc=",
+      "webFinished": "{\"type\":\"FINISHED\",\"transcriptMac\":\"PdEhSjIqv0mLxQyRDRKgglq0lSbInhqoAzjAOHj+L/k=\"}",
+      "nativeFinished": "{\"type\":\"FINISHED\",\"transcriptMac\":\"FE1/Uu57H9DUuWB459CW4snLrhFh/y0FtAJayse8CDc=\"}"
+    },
+    {
+      "name": "mode2",
+      "mode": 2,
+      "connect": "{\"type\":\"CONNECT\",\"protocol\":\"SB1\",\"supportedVersions\":[1],\"clientRandom\":\"NzT9gTm+ndpm1b4fOXM//+5lzicTnZgY+PYIcijhrc4=\"}",
+      "handshake": "{\"type\":\"HANDSHAKE\",\"chosenVersion\":1,\"mode\":2,\"serverRandom\":\"x4ISXdK3E1RGPw1O0xqZOxfoBK43bN/gmMAX/SfyWr8=\",\"sessionId\":\"d1000000-1111-4222-8333-444455556661\",\"keyMaterial\":\"9ysOj0wEU9R2J5/qTdgyQ97N+YoCXGE7ouwsurGABDY=\"}",
+      "expectedWebFinishedMac": "D1ifwgDiXFSk6XY/UAwSugOfbgqdZTOLybWiqroSQsA=",
+      "expectedNativeFinishedMac": "DJKD0rt/ph+4UBBD6N1qblJE0ulw5E8Xk4bnmEJTrI4=",
+      "webFinished": "{\"type\":\"FINISHED\",\"transcriptMac\":\"D1ifwgDiXFSk6XY/UAwSugOfbgqdZTOLybWiqroSQsA=\"}",
+      "nativeFinished": "{\"type\":\"FINISHED\",\"transcriptMac\":\"DJKD0rt/ph+4UBBD6N1qblJE0ulw5E8Xk4bnmEJTrI4=\"}"
+    }
+  ]
+}

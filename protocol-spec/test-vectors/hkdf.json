@@ -1,0 +1,54 @@
+{
+  "description": "HKDF-SHA256 key schedule: master = Extract(salt=clientRandom||serverRandom, ikm=keyMaterial); keys = Expand(master, label, 32); noncePrefix = Expand(master, \"sb1 nonce prefix\", 4)",
+  "labels": {
+    "kMacW2N": "sb1 mac web->native",
+    "kMacN2W": "sb1 mac native->web",
+    "kEncW2N": "sb1 enc web->native",
+    "kEncN2W": "sb1 enc native->web",
+    "noncePrefix": "sb1 nonce prefix"
+  },
+  "cases": [
+    {
+      "name": "alpha",
+      "clientRandom": "k3ZOo2IWk1BsPuJXmZp+E1yzA4rSqh0e8hfF4QM9kE8=",
+      "serverRandom": "wUg0wOJ6y0Xgqga6QehjDRN2BhHXq0+XU6M2y5uRsso=",
+      "keyMaterial": "MhjENIRPaN3kZaHInGQyZrISg0QTpKs5n4wCZk6nvS0=",
+      "expected": {
+        "master": "lSlV8kYHrX8/05wapaB1diDLhNzc+wTFzptRSE2kA4U=",
+        "kMacW2N": "G1EItYa+ag16WRzkuaVZn3KjeVLBV6tDRMvYtHsNRa0=",
+        "kMacN2W": "04PmIupNszR3LjBjqnEDNLp+Wb6Yv+s8gNeQG/vQW/0=",
+        "kEncW2N": "MJnk7JfGNFvrmy4erZS9UKqJ7VUzaGkGphwKA36DTaw=",
+        "kEncN2W": "pXS4xuX5fzwuitjf5J0VBIgOLNXQ5SugENAX7Ec+lPo=",
+        "noncePrefix": "8U+e6Q=="
+      }
+    },
+    {
+      "name": "bravo",
+      "clientRandom": "kzxdLEnWa1OHJE1OAvItFJYD+8WfyFHpydRKpc269eU=",
+      "serverRandom": "6OIbbhnmXAyi1fduQe0suNPw3qHcuViu/mRtwttpTog=",
+      "keyMaterial": "r7haDRh7+ciOoHcs3muPnQAAALujaQZsPesTdtD0nLA=",
+      "expected": {
+        "master": "Skt9GJLrEn9bLW0+JuJgmBLAvih2pi+j4zuhrKtJBxw=",
+        "kMacW2N": "G4M7TW3ouHe+NiEX64BsCIU4naEF8XWrafoEMAlK4zU=",
+        "kMacN2W": "GtisRN/vEoaDYy20N+nsV/lbyixfQBvdHUUX2fVfyFo=",
+        "kEncW2N": "EREyao20HNinddCw8Pc2Z+FDPWU8aBgdxVY4iJ6wL6w=",
+        "kEncN2W": "/M6jIcULL8uPdvBMj9YaK8nFo9pdFhVdb9MBXFvsju0=",
+        "noncePrefix": "H6B/nA=="
+      }
+    },
+    {
+      "name": "charlie",
+      "clientRandom": "4uXLo6qDgAH51A5dZ9ATPOX8vT5/nCCHcgS/O0TRCYo=",
+      "serverRandom": "Lf70gyI7Bckd+h0aWfZjgPwvR92ZqW9SqiJT4rySWQk=",
+      "keyMaterial": "uLOmGu4gi57oiwRN4Jj3ht1W+0Ak7P1nWklmRvKmaFA=",
+      "expected": {
+        "master": "oPCclKUR68tXlcrPvXHnvsY6uDTM3HrESzZutRdnvbg=",
+        "kMacW2N": "aXAmblDM7vhd0jb8Zki07eMCxvjedGq+KUxDNxwB8W4=",
+        "kMacN2W": "IE+k2OH5ELn8P94knXX83yKkyIxFCQoDj/vt9jrwNmo=",
+        "kEncW2N": "uG95qvEaPCvhQctPVjAxjeRH5sEWSszp8cMAI6/PZ2A=",
+        "kEncN2W": "btgrD1OZN8OuvaNHHcNyBA+qQqr159UFfs/1duZ/vBI=",
+        "noncePrefix": "xTOjQg=="
+      }
+    }
+  ]
+}

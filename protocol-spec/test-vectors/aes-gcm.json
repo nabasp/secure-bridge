@@ -1,0 +1,68 @@
+{
+  "description": "AES-256-GCM: nonce = 4-byte session prefix || 8-byte big-endian counter (= seq); AAD = canonical header JSON (no mac/payload), UTF-8.",
+  "cases": [
+    {
+      "name": "first-message-w2n",
+      "direction": "w2n",
+      "key": "aarRL/JgKbIAHpajYGhIaLX3gXl+coyCT9aPgTgdhLE=",
+      "noncePrefix": "GBIf7A==",
+      "counter": 1,
+      "nonce": "GBIf7AAAAAAAAAAB",
+      "header": {
+        "protocol": "SB1",
+        "version": 1,
+        "sessionId": "2f1e8d3c-4b5a-4968-8776-655443322110",
+        "messageId": "c0ffee00-1111-4222-8333-444455556666",
+        "timestamp": 1720000000000,
+        "seq": 1,
+        "nonce": "GBIf7AAAAAAAAAAB"
+      },
+      "aad": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"2f1e8d3c-4b5a-4968-8776-655443322110\",\"messageId\":\"c0ffee00-1111-4222-8333-444455556666\",\"seq\":1,\"timestamp\":1720000000000,\"nonce\":\"GBIf7AAAAAAAAAAB\"}",
+      "plaintext": "{\"event\":\"payment\",\"amount\":500,\"currency\":\"USD\"}",
+      "expectedCiphertext": "EC8e7F10rAaNj3caJS9jaL57HmTZAqk1ZY1523qac4WAYVsL6XFULzC/1uvXyZsfIA==",
+      "expectedTag": "y7rhfn41suLvUaLD4EKCww=="
+    },
+    {
+      "name": "reply-n2w",
+      "direction": "n2w",
+      "key": "lVBjOzdz8+9tDz7XEdDPvrc/zv4Tl7MmoYbQH5fBZNE=",
+      "noncePrefix": "GBIf7A==",
+      "counter": 7,
+      "nonce": "GBIf7AAAAAAAAAAH",
+      "header": {
+        "protocol": "SB1",
+        "version": 1,
+        "sessionId": "2f1e8d3c-4b5a-4968-8776-655443322110",
+        "messageId": "c0ffee00-1111-4222-8333-444455557777",
+        "timestamp": 1720000000450,
+        "seq": 7,
+        "nonce": "GBIf7AAAAAAAAAAH"
+      },
+      "aad": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"2f1e8d3c-4b5a-4968-8776-655443322110\",\"messageId\":\"c0ffee00-1111-4222-8333-444455557777\",\"seq\":7,\"timestamp\":1720000000450,\"nonce\":\"GBIf7AAAAAAAAAAH\"}",
+      "plaintext": "{\"status\":\"approved\"}",
+      "expectedCiphertext": "ehwyORo2bKSqMw05CAEgrV8b5T2P",
+      "expectedTag": "rM8R4EeEJFW0rZrVFuK4oA=="
+    },
+    {
+      "name": "large-counter-w2n",
+      "direction": "w2n",
+      "key": "aarRL/JgKbIAHpajYGhIaLX3gXl+coyCT9aPgTgdhLE=",
+      "noncePrefix": "GBIf7A==",
+      "counter": 4294967295,
+      "nonce": "GBIf7AAAAAD/////",
+      "header": {
+        "protocol": "SB1",
+        "version": 1,
+        "sessionId": "2f1e8d3c-4b5a-4968-8776-655443322110",
+        "messageId": "c0ffee00-1111-4222-8333-444455558888",
+        "timestamp": 1720009999999,
+        "seq": 4294967295,
+        "nonce": "GBIf7AAAAAD/////"
+      },
+      "aad": "{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"2f1e8d3c-4b5a-4968-8776-655443322110\",\"messageId\":\"c0ffee00-1111-4222-8333-444455558888\",\"seq\":4294967295,\"timestamp\":1720009999999,\"nonce\":\"GBIf7AAAAAD/////\"}",
+      "plaintext": "\"final message before rekey\"",
+      "expectedCiphertext": "qqt9+KDkxnQtV9+wtDBmrTpmfutSLkOIWrjFVw==",
+      "expectedTag": "Tp5noVJbX0O1Gz6iHCcwPw=="
+    }
+  ]
+}
