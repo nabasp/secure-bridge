@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.turbo/
+coverage/
+*.log
+
+# Android
+android/.gradle/
+android/build/
+android/**/build/
+android/local.properties
+android/.idea/
+android/captures/
+
+# iOS
+ios/**/.build/
+ios/**/xcuserdata/
+ios/**/DerivedData/
+ios/Example/*.xcodeproj
+
+# OS
+.DS_Store

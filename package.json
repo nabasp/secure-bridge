@@ -1,0 +1,29 @@
+{
+  "name": "secure-bridge-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Secure Bridge — security-first transport layer between WebView web apps and native hosts",
+  "license": "MIT",
+  "packageManager": "pnpm@11.8.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint && prettier --check .",
+    "format": "prettier --write .",
+    "size": "turbo run size",
+    "gen-vectors": "pnpm --filter @secure-bridge/core gen-vectors",
+    "test:android": "cd android && ./gradlew test",
+    "test:ios": "swift test --package-path ios/SecureBridge"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.31.0",
+    "eslint": "^9.31.0",
+    "prettier": "^3.6.2",
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.36.0"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@secure-bridge/web",
+  "version": "0.1.0",
+  "description": "Secure Bridge browser SDK — WebCrypto-backed secure transport to the native host",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "lint": "eslint src test && tsc -p tsconfig.json",
+    "size": "size-limit"
+  },
+  "size-limit": [
+    {
+      "path": "dist/index.js",
+      "limit": "12 kB"
+    }
+  ],
+  "devDependencies": {
+    "@secure-bridge/core": "workspace:*",
+    "@size-limit/preset-small-lib": "^11.2.0",
+    "size-limit": "^11.2.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
