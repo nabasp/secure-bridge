@@ -25,6 +25,7 @@ export const ERROR_CODES = [
   'PAYLOAD_TOO_LARGE',
   'RATE_LIMITED',
   'CONFIG_INVALID',
+  'INSECURE_CONTEXT',
 ] as const
 
 export type BridgeErrorCode = (typeof ERROR_CODES)[number]
@@ -73,6 +74,9 @@ export const DEFAULT_MESSAGES: Readonly<Record<BridgeErrorCode, string>> = {
   PAYLOAD_TOO_LARGE: 'Message exceeds the maximum allowed size.',
   RATE_LIMITED: 'Message rate limit exceeded.',
   CONFIG_INVALID: 'Bridge configuration is invalid.',
+  INSECURE_CONTEXT:
+    'The web SDK requires a secure context (HTTPS, or http://localhost). ' +
+    'crypto.subtle is unavailable on this origin.',
 }
 
 export function bridgeError(code: BridgeErrorCode, message?: string): BridgeError {

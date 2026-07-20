@@ -34,12 +34,13 @@ function ConnectionPanel() {
   const [handshakeMs, setHandshakeMs] = useState<number | null>(null)
   const startRef = useRef(0)
 
-  useEffect(() => {
+  useEffect(() => {    
     const offs = [
       bridge.onStateChange((next) => {
         if (next === 'connecting') startRef.current = performance.now()
         if (next === 'ready') setHandshakeMs(performance.now() - startRef.current)
       }),
+      bridge.onError((e) => console.error('[SB-ERR]', e.code, '|', e.message.split('\n')[0])),
     ]
     return () => offs.forEach((off) => off())
   }, [bridge])

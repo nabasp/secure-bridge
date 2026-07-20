@@ -132,6 +132,15 @@ class WebBridge<T> implements Bridge<T> {
   }
 
   async connect(): Promise<void> {
+    // All web crypto goes through SubtleCrypto, which only exists in a secure
+    // context (HTTPS, or http://localhost / 127.0.0.1). Fail loudly here rather
+    // than let a later `undefined.importKey` surface as a cryptic handshake
+    // failure — e.g. an emulator loading a dev server over http://10.0.2.2.
+    if (typeof globalThis.crypto?.subtle === 'undefined') {
+      const error = bridgeError('INSECURE_CONTEXT')
+      this.emitError(error)
+      throw error
+    }
     if (this.machine.state === 'ready') return
     if (this.connectPromise !== null) return this.connectPromise
     this.explicitDisconnect = false

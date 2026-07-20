@@ -127,6 +127,8 @@ internal class BridgeImpl(private val config: BridgeConfig) : Bridge {
         isMainFrame: Boolean,
         proxy: JavaScriptReplyProxy,
     ) {
+        // TEMP DIAGNOSTIC — remove once the Android handshake is fixed.
+        log("platform message in: main=$isMainFrame origin=$sourceOrigin data=${data?.take(40)}")
         if (detached || data == null) return
         // Defense in depth: the platform already enforces allowedOriginRules;
         // re-check origin and frame anyway. Origin values are normalized
@@ -298,6 +300,8 @@ internal class BridgeImpl(private val config: BridgeConfig) : Bridge {
             log("no reply proxy; dropping outbound message")
             return
         }
+        // TEMP DIAGNOSTIC — remove once the Android handshake is fixed.
+        log("deliver out: ${message.take(40)}")
         mainHandler.post { proxy.postMessage(message) }
     }
 

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { BridgeError, bridgeError, docsUrlFor, ERROR_CODES } from '../src/index'
 
 describe('errors', () => {
-  it('has the complete 19-code set', () => {
-    expect(ERROR_CODES).toHaveLength(19)
+  it('has the complete 20-code set', () => {
+    expect(ERROR_CODES).toHaveLength(20)
   })
 
   it('every code produces a kebab-case docs url', () => {

@@ -16,8 +16,11 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // DEMO ONLY: dev-server URL for the web example (emulator loopback).
-        buildConfigField("String", "DEV_SERVER_URL", "\"http://10.0.2.2:5173\"")
+        // DEMO ONLY: dev-server URL for the web example. Uses localhost (not the
+        // 10.0.2.2 emulator loopback) so the WebView origin is a secure context —
+        // crypto.subtle is only available on https/localhost, and the SDK needs it.
+        // Requires `adb reverse tcp:5173 tcp:5173` to reach the host dev server.
+        buildConfigField("String", "DEV_SERVER_URL", "\"http://localhost:5173\"")
         buildConfigField("boolean", "USE_DEV_SERVER", "true")
     }
 
@@ -37,7 +40,9 @@ android {
 }
 
 // DEMO ONLY: bundle the built web example for the assets mode + instrumented test.
-val copyWebDist by tasks.registering(Copy::class) {
+// Sync (not Copy) so a rebuild with a new bundle hash cannot leave a stale
+// orphaned asset behind alongside the current one.
+val copyWebDist by tasks.registering(Sync::class) {
     from(rootProject.projectDir.resolve("../examples/web-react/dist"))
     into(layout.projectDirectory.dir("src/main/assets/web"))
     onlyIf { rootProject.projectDir.resolve("../examples/web-react/dist/index.html").exists() }

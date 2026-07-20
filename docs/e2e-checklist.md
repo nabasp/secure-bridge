@@ -26,10 +26,15 @@ Open http://localhost:5173 in a desktop browser.
 
 ## 2. Android example (dev-server mode)
 
+The dev server must be reached over `http://localhost:5173` (a secure context)
+rather than the `10.0.2.2` emulator alias — the web SDK's `crypto.subtle` is only
+available on https/localhost, so `adb reverse` is required.
+
 ```sh
-# terminal 1: dev server (reachable from the emulator as http://10.0.2.2:5173)
+# terminal 1: dev server on http://localhost:5173
 pnpm --filter web-react-example dev
 # terminal 2:
+adb reverse tcp:5173 tcp:5173          # map emulator localhost:5173 -> host
 cd android && ./gradlew :example:installDebug
 ```
 

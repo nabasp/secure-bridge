@@ -21,10 +21,16 @@ export const CHANNEL_OBJECT_NAME = 'SecureBridgeChannel'
 export const PORT_HANDOFF_MARKER = '__secure_bridge_port__'
 export const PORT_REQUEST_MARKER = '__secure_bridge_request_port__'
 
-/** Shape of the object androidx.webkit injects for a WebMessageListener. */
+/**
+ * Shape of the object androidx.webkit injects for a WebMessageListener. It
+ * supports both the DOM EventTarget `addEventListener('message', …)` API and a
+ * legacy `onmessage` property (see the androidx WebMessageListener docs).
+ */
 interface InjectedChannelObject {
   postMessage(message: string): void
   onmessage: ((event: { data: unknown }) => void) | null
+  addEventListener?(type: 'message', listener: (event: { data: unknown }) => void): void
+  removeEventListener?(type: 'message', listener: (event: { data: unknown }) => void): void
 }
 
 function isInjectedChannel(value: unknown): value is InjectedChannelObject {
@@ -37,9 +43,22 @@ function isInjectedChannel(value: unknown): value is InjectedChannelObject {
 
 function wrapInjectedObject(obj: InjectedChannelObject): PlatformChannel {
   const listeners = new Set<(data: string) => void>()
-  obj.onmessage = (event) => {
+  const handler = (event: { data: unknown }): void => {
     if (typeof event.data !== 'string') return
     for (const listener of [...listeners]) listener(event.data)
+  }
+  // The injected object is a single shared global, so more than one wrapper can
+  // exist at once (e.g. a disconnect→reconnect, which React StrictMode forces in
+  // dev). Register via addEventListener when available so that closing a stale
+  // wrapper removes only *its own* listener — assigning/nulling the shared
+  // `onmessage` property would let a stale close() clobber a newer connection's
+  // handler and silently drop inbound messages. Fall back to `onmessage` only
+  // where addEventListener is unavailable.
+  const useEventListener = typeof obj.addEventListener === 'function'
+  if (useEventListener) {
+    obj.addEventListener?.('message', handler)
+  } else {
+    obj.onmessage = handler
   }
   return {
     send: (data) => obj.postMessage(data),
@@ -48,7 +67,12 @@ function wrapInjectedObject(obj: InjectedChannelObject): PlatformChannel {
       return () => listeners.delete(listener)
     },
     close: () => {
-      obj.onmessage = null
+      if (useEventListener) {
+        obj.removeEventListener?.('message', handler)
+      } else if (obj.onmessage === handler) {
+        // only clear if still ours — never null a newer wrapper's handler
+        obj.onmessage = null
+      }
       listeners.clear()
     },
   }

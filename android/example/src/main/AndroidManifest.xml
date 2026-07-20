@@ -3,7 +3,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- DEMO ONLY: cleartext allowed for the http://10.0.2.2:5173 dev server -->
+    <!-- DEMO ONLY: cleartext allowed for the http://localhost:5173 dev server -->
     <application
         android:label="Secure Bridge Demo"
         android:usesCleartextTraffic="true"

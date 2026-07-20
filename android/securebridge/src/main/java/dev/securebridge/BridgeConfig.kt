@@ -107,6 +107,9 @@ class BridgeConfig internal constructor() {
     private fun isLocalhost(origin: String): Boolean {
         val rest = origin.removePrefix("http://")
         val host = rest.substringBefore(':').substringBefore('/')
-        return host == "localhost" || host == "127.0.0.1" || host == "10.0.2.2"
+        // Only true loopback hosts: these are secure contexts, so the web SDK's
+        // crypto.subtle is available. The emulator alias 10.0.2.2 is NOT a secure
+        // context — use `adb reverse tcp:5173 tcp:5173` and localhost instead.
+        return host == "localhost" || host == "127.0.0.1"
     }
 }

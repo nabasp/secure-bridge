@@ -136,8 +136,8 @@ private fun BridgeWebView(
                     """{\"protocol\":\"SB1\",\"version\":1,\"sessionId\":\"00000000-0000-4000-8000-000000000000\",\"messageId\":\"00000000-0000-4000-8000-00000000dead\",\"seq\":999999,\"timestamp\":${System.currentTimeMillis()},\"nonce\":\"AAAAAAAAAAAAAAAA\",\"mac\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"payload\":{\"t\":\"DATA\",\"d\":{\"forged\":true}}}"""
                 webView.post {
                     webView.evaluateJavascript(
-                        "window.SecureBridgeChannel && window.SecureBridgeChannel.onmessage" +
-                            "({data:\"$forged\"});",
+                        "window.SecureBridgeChannel && window.SecureBridgeChannel.dispatchEvent" +
+                            "(new MessageEvent('message', {data:\"$forged\"}));",
                         null,
                     )
                 }

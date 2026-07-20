@@ -154,6 +154,27 @@ describe('connection failures', () => {
     expect(bridge.state).toBe('closed')
   })
 
+  it('connect() rejects with INSECURE_CONTEXT when crypto.subtle is unavailable', async () => {
+    const realCrypto = globalThis.crypto
+    // Simulate a non-secure context (e.g. http://10.0.2.2): crypto exists for
+    // getRandomValues but subtle is undefined.
+    vi.stubGlobal('crypto', { getRandomValues: realCrypto.getRandomValues.bind(realCrypto) })
+    try {
+      let factoryCalls = 0
+      const bridge = createBridgeWithChannel(() => {
+        factoryCalls += 1
+        return Promise.resolve(null)
+      })
+      const error = await bridge.connect().catch((e: BridgeError) => e)
+      expect((error as BridgeError).code).toBe('INSECURE_CONTEXT')
+      // guard fires before any channel discovery or state transition
+      expect(factoryCalls).toBe(0)
+      expect(bridge.state).toBe('idle')
+    } finally {
+      vi.stubGlobal('crypto', realCrypto)
+    }
+  })
+
   it('connect() is idempotent while in flight', async () => {
     const pair = createChannelPair()
     new MockNativeHost(pair.native)
