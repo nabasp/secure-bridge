@@ -57,29 +57,45 @@ Workflow: [`.github/workflows/release-npm.yml`](../.github/workflows/release-npm
 No repository secrets are required for steady-state releases — only the
 `id-token: write` permission already declared in the workflow.
 
-### Cutting a release
+### Cutting a release (Changesets)
 
-All three packages are versioned in lockstep (`core` is the source of truth).
+Releases are automated with [Changesets](https://github.com/changesets/changesets).
+You never edit versions or push tags by hand. The three packages are **fixed** —
+they always share one version and publish together.
 
-```sh
-# 1. bump the three package.json versions to the new version (e.g. 0.2.0)
-# 2. commit, then tag and push:
-git tag v0.2.0
-git push origin v0.2.0
-```
+1. **In any PR that changes a package**, record the change:
 
-The tag push triggers `release-npm.yml`, which lint/builds/tests, verifies the
-tag matches `packages/core/package.json`, then publishes `core → web → react`.
-You can also run it from the **Actions** tab via _Run workflow_ (manual dispatch
-skips the tag-match check).
+   ```sh
+   pnpm changeset      # pick patch/minor/major + a one-line summary
+   ```
+
+   Commit the generated `.changeset/*.md` file with your PR.
+
+2. **On merge to `main`**, `release-npm.yml` runs `changeset version` and opens (or
+   updates) a **"chore: release packages"** PR that bumps all three versions and
+   writes the CHANGELOGs.
+
+3. **Merge that Release PR.** The same workflow then runs `scripts/release-npm.mjs`,
+   which publishes every package whose version isn't already on npm and creates a
+   GitHub Release per package.
+
+No tags to remember; the next version is computed from the pending changesets.
+
+> Repo setting: **Settings → Actions → General → Workflow permissions →** enable
+> _"Allow GitHub Actions to create and approve pull requests"_ so the Release PR
+> can be opened.
 
 ### How it works (implementation notes)
 
-- `pnpm pack` builds each tarball and rewrites the `workspace:*` dependency in
-  `@secure-bridge/react` to the concrete version. `npm publish <tarball>` then
-  uploads it.
-- We publish with the **npm CLI**, not `pnpm publish`, because pnpm 11's OIDC
-  publishing is currently broken ([pnpm/pnpm#11513](https://github.com/pnpm/pnpm/issues/11513)).
+- Changesets handles versioning/changelogs and orchestrates the two phases
+  (open Release PR ↔ publish) from the single `release-npm.yml` workflow.
+- The publish step is `scripts/release-npm.mjs`, not `changeset publish`: it
+  `pnpm pack`s each package (rewriting the `workspace:*` dep in
+  `@secure-bridge/react` to the concrete version) and uploads with the **npm
+  CLI**. We use the npm CLI because pnpm 11's OIDC path is broken
+  ([pnpm/pnpm#11513](https://github.com/pnpm/pnpm/issues/11513)); it **skips any
+  version already on the registry**, so re-runs never fail with "cannot publish
+  over &lt;version&gt;".
 - Each `package.json` carries a `repository` field, which npm requires to
   generate provenance.
 - Requirements baked into the workflow: npm ≥ 11.5.1 (installed via
