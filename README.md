@@ -45,4 +45,13 @@ pnpm test:ios       # SwiftPM (requires Xcode 16+)
 - Security configuration lives on the native side only; anything that weakens security is a
   `dangerously*` flag.
 
-See `protocol-spec/SPEC.md` for the normative protocol and the threat model.
+See [protocol-spec/SPEC.md](protocol-spec/SPEC.md) for the normative protocol.
+
+## Docs
+
+- Quick starts: [web](packages/web/README.md) · [React](packages/react/README.md) ·
+  [Android](android/securebridge/README.md) · [iOS](ios/SecureBridge/README.md)
+- [Error reference](docs/errors) — one page per code, linked from every error's `docsUrl`
+- [Protocol spec](protocol-spec/SPEC.md) + [test vectors](protocol-spec/test-vectors)
+  for third-party implementers
+- [End-to-end test checklist](docs/e2e-checklist.md)
