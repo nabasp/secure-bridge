@@ -19,7 +19,10 @@ jobs:
 
       - uses: ./.github/actions/setup-swift
 
-      # Stage 4 — static analysis. SwiftLint is preinstalled on macos-15 runners.
+      # Stage 4 — static analysis. SwiftLint is not on the macos-15 image, install it.
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
       - name: SwiftLint
         run: swiftlint lint --config .swiftlint.yml
 
