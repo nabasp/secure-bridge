@@ -169,3 +169,14 @@ final class SessionTests: XCTestCase {
         assertCode(.invalidSession) { _ = try s.seal("\"x\"") }
     }
 }
+
+final class RateLimiterTests: XCTestCase {
+    func testSubOnePerSecondRatesAllowTheirBurst() {
+        // 5 attempts/minute: refill 0.083/s, burst capacity 5 — the handshake
+        // limiter regression (capacity < 1 locked out ALL handshakes)
+        let limiter = RateLimiter(perSecond: 5.0 / 60.0, nowMs: 0, capacity: 5)
+        for _ in 0..<5 { XCTAssertTrue(limiter.tryAcquire(nowMs: 0)) }
+        XCTAssertFalse(limiter.tryAcquire(nowMs: 0))
+        XCTAssertTrue(limiter.tryAcquire(nowMs: 12_000))
+    }
+}

@@ -60,7 +60,11 @@ internal class BridgeImpl(private val config: BridgeConfig) : Bridge {
     private var session: SecureSession? = null
     private var replyProxy: JavaScriptReplyProxy? = null
     private var detached = false
-    private val handshakeLimiter = RateLimiter(config.handshakeAttemptsPerMinute / 60.0, nowMs())
+    private val handshakeLimiter = RateLimiter(
+        refillPerSecond = config.handshakeAttemptsPerMinute / 60.0,
+        nowMs = nowMs(),
+        capacity = config.handshakeAttemptsPerMinute.toDouble(),
+    )
 
     private val messageListeners = LinkedHashSet<(Any?) -> Unit>()
     private val errorListeners = LinkedHashSet<(BridgeException) -> Unit>()

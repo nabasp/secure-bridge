@@ -30,22 +30,26 @@ final class ReplayWindow {
     var size: Int { seenNonces.count }
 }
 
-/// Token-bucket rate limiter (DoS guard, on by default).
+/// Token-bucket rate limiter (DoS guard, on by default). `capacity` is the
+/// burst size; it defaults to the refill rate but never below 1 so sub-1/s
+/// rates (e.g. 5 handshakes/minute) still allow their burst through.
 final class RateLimiter {
-    private let perSecond: Double
+    private let refillPerSecond: Double
+    private let capacity: Double
     private var tokens: Double
     private var lastRefillMs: Int64
 
-    init(perSecond: Double, nowMs: Int64) {
+    init(perSecond: Double, nowMs: Int64, capacity: Double? = nil) {
         precondition(perSecond > 0, "rate limit must be positive")
-        self.perSecond = perSecond
-        self.tokens = perSecond
+        self.refillPerSecond = perSecond
+        self.capacity = capacity ?? max(1, perSecond)
+        self.tokens = self.capacity
         self.lastRefillMs = nowMs
     }
 
     func tryAcquire(nowMs: Int64) -> Bool {
         let elapsed = max(0, nowMs - lastRefillMs)
-        tokens = min(perSecond, tokens + Double(elapsed) * perSecond / 1000.0)
+        tokens = min(capacity, tokens + Double(elapsed) * refillPerSecond / 1000.0)
         lastRefillMs = nowMs
         if tokens >= 1 {
             tokens -= 1

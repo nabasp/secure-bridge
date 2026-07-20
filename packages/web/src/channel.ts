@@ -110,7 +110,9 @@ function requestPort(): void {
   const win = globalThis as unknown as Window
   if (typeof win.postMessage !== 'function') return
   try {
-    win.postMessage(PORT_REQUEST_MARKER, globalThis.location?.origin ?? '/')
+    // '/' = own origin; works even where location.origin is 'file://' or
+    // 'null' (invalid as a targetOrigin)
+    win.postMessage(PORT_REQUEST_MARKER, '/')
   } catch {
     /* non-window contexts (tests) */
   }

@@ -34,18 +34,26 @@ internal class ReplayWindow(private val windowMs: Long) {
     val size: Int get() = seenNonces.size
 }
 
-/** Token-bucket rate limiter (DoS guard, on by default). */
-internal class RateLimiter(private val perSecond: Double, nowMs: Long) {
-    private var tokens = perSecond
+/**
+ * Token-bucket rate limiter (DoS guard, on by default). `capacity` is the
+ * burst size; it defaults to the refill rate but never below 1 so sub-1/s
+ * rates (e.g. 5 handshakes/minute) still allow their burst through.
+ */
+internal class RateLimiter(
+    private val refillPerSecond: Double,
+    nowMs: Long,
+    private val capacity: Double = maxOf(1.0, refillPerSecond),
+) {
+    private var tokens = capacity
     private var lastRefillMs = nowMs
 
     init {
-        require(perSecond > 0) { "rate limit must be positive" }
+        require(refillPerSecond > 0) { "rate limit must be positive" }
     }
 
     fun tryAcquire(nowMs: Long): Boolean {
         val elapsed = (nowMs - lastRefillMs).coerceAtLeast(0)
-        tokens = minOf(perSecond, tokens + elapsed * perSecond / 1000.0)
+        tokens = minOf(capacity, tokens + elapsed * refillPerSecond / 1000.0)
         lastRefillMs = nowMs
         if (tokens >= 1.0) {
             tokens -= 1.0

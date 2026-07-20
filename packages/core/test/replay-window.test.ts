@@ -45,3 +45,19 @@ describe('RateLimiter', () => {
     expect(limiter.tryAcquire(1200)).toBe(true) // fully refilled
   })
 })
+
+describe('RateLimiter sub-1/s rates (handshake limiter regression)', () => {
+  it('allows the full burst for per-minute rates', () => {
+    // 5 attempts/minute = 0.083/s refill with a burst capacity of 5
+    const limiter = new RateLimiter(5 / 60, 0, 5)
+    for (let i = 0; i < 5; i++) expect(limiter.tryAcquire(0)).toBe(true)
+    expect(limiter.tryAcquire(0)).toBe(false)
+    expect(limiter.tryAcquire(12_000)).toBe(true) // one token refilled after 12s
+  })
+
+  it('defaults capacity to at least 1 for tiny rates', () => {
+    const limiter = new RateLimiter(0.05, 0)
+    expect(limiter.tryAcquire(0)).toBe(true) // must never be permanently locked
+    expect(limiter.tryAcquire(0)).toBe(false)
+  })
+})

@@ -27,7 +27,8 @@ public final class Bridge: NSObject {
         self.config = config
         self.handshakeLimiter = RateLimiter(
             perSecond: Double(config.handshakeAttemptsPerMinute) / 60.0,
-            nowMs: Int64(Date().timeIntervalSince1970 * 1000)
+            nowMs: Int64(Date().timeIntervalSince1970 * 1000),
+            capacity: Double(config.handshakeAttemptsPerMinute)
         )
         super.init()
     }

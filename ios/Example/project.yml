@@ -1,0 +1,38 @@
+# XcodeGen spec — regenerate with: xcodegen -s ios/Example/project.yml
+name: SecureBridgeExample
+options:
+  bundleIdPrefix: dev.securebridge
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  SecureBridge:
+    path: ../SecureBridge
+targets:
+  SecureBridgeExample:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: WebDist
+        type: folder
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - package: SecureBridge
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.securebridge.example
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 0.1.0
+  SecureBridgeExampleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: SecureBridgeExample
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES

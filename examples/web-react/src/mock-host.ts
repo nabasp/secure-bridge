@@ -223,7 +223,7 @@ export function installMockHost(): MockHostController {
     hostPort.onmessage = (msg) => {
       if (typeof msg.data === 'string') void handleRaw(msg.data)
     }
-    window.postMessage(PORT_HANDOFF, window.location.origin, [channel.port2])
+    window.postMessage(PORT_HANDOFF, '/', [channel.port2])
   })
 
   return controller

@@ -1,0 +1,448 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		33D8289B848CA71BEA1546BF /* ExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA146E64441F18F73287101B /* ExampleApp.swift */; };
+		60B994039C629060382C5069 /* WebDist in Resources */ = {isa = PBXBuildFile; fileRef = C5729EC3513D021698BD4508 /* WebDist */; };
+		64D0E2DF0B1193BE8859D321 /* SecureBridge in Frameworks */ = {isa = PBXBuildFile; productRef = 5D0A1AD2F97352CE0811C23F /* SecureBridge */; };
+		E6D763BC73D4DE1D2FEF66E0 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1A228E239EE883C590B5CD /* ContentView.swift */; };
+		F7F6DCD66581246E80CF0A56 /* HandshakeUITest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF41EDBB831BA6AF354ED82 /* HandshakeUITest.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		06E0AAEEA5A80C0C85A5E9BB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AC4EA262ECF8542112F1779D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 10055C7D209384FB84CE7E72;
+			remoteInfo = SecureBridgeExample;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		4B5021C4D1A801081B4F1934 /* SecureBridgeExampleUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SecureBridgeExampleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7C1A228E239EE883C590B5CD /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		7FF41EDBB831BA6AF354ED82 /* HandshakeUITest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandshakeUITest.swift; sourceTree = "<group>"; };
+		BA146E64441F18F73287101B /* ExampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleApp.swift; sourceTree = "<group>"; };
+		C5729EC3513D021698BD4508 /* WebDist */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WebDist; sourceTree = SOURCE_ROOT; };
+		E7E8D306D701B2E1BDD09AE4 /* SecureBridgeExample.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SecureBridgeExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA16C99E12CB39717E2615A1 /* SecureBridge */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SecureBridge; path = ../SecureBridge; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0260CA6F3C639A3978EB87B7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				64D0E2DF0B1193BE8859D321 /* SecureBridge in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		07E902E6525A6EFFA482DE43 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				7FF41EDBB831BA6AF354ED82 /* HandshakeUITest.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		11F06DCA2D55A881A8C4985C = {
+			isa = PBXGroup;
+			children = (
+				C5729EC3513D021698BD4508 /* WebDist */,
+				539203E61B46763A89FDE133 /* Packages */,
+				8FBD98D7670BCC182F04E2D4 /* Sources */,
+				07E902E6525A6EFFA482DE43 /* UITests */,
+				C2FE024C4C4F93798CCFBDE3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		539203E61B46763A89FDE133 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				EA16C99E12CB39717E2615A1 /* SecureBridge */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		8FBD98D7670BCC182F04E2D4 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				7C1A228E239EE883C590B5CD /* ContentView.swift */,
+				BA146E64441F18F73287101B /* ExampleApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		C2FE024C4C4F93798CCFBDE3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E7E8D306D701B2E1BDD09AE4 /* SecureBridgeExample.app */,
+				4B5021C4D1A801081B4F1934 /* SecureBridgeExampleUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		10055C7D209384FB84CE7E72 /* SecureBridgeExample */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 22386C356E1B99C61209D206 /* Build configuration list for PBXNativeTarget "SecureBridgeExample" */;
+			buildPhases = (
+				B62FD38FFD663799C915E055 /* Sources */,
+				04C7A11C09E7F4BCFAD6A4DB /* Resources */,
+				0260CA6F3C639A3978EB87B7 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SecureBridgeExample;
+			packageProductDependencies = (
+				5D0A1AD2F97352CE0811C23F /* SecureBridge */,
+			);
+			productName = SecureBridgeExample;
+			productReference = E7E8D306D701B2E1BDD09AE4 /* SecureBridgeExample.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6DFDC14B9CF4BA833A2A9B47 /* SecureBridgeExampleUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C14524A23DA274B9D1EDBCFB /* Build configuration list for PBXNativeTarget "SecureBridgeExampleUITests" */;
+			buildPhases = (
+				5C1FB4AD4E01543B0B4A4665 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B52D0E90D97DEAB2778E9296 /* PBXTargetDependency */,
+			);
+			name = SecureBridgeExampleUITests;
+			productName = SecureBridgeExampleUITests;
+			productReference = 4B5021C4D1A801081B4F1934 /* SecureBridgeExampleUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AC4EA262ECF8542112F1779D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					6DFDC14B9CF4BA833A2A9B47 = {
+						TestTargetID = 10055C7D209384FB84CE7E72;
+					};
+				};
+			};
+			buildConfigurationList = 19479D194558849E1B1B4E86 /* Build configuration list for PBXProject "SecureBridgeExample" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 11F06DCA2D55A881A8C4985C;
+			packageReferences = (
+				5D4CE900E84508E0F3F62BF4 /* XCLocalSwiftPackageReference "../SecureBridge" */,
+			);
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				10055C7D209384FB84CE7E72 /* SecureBridgeExample */,
+				6DFDC14B9CF4BA833A2A9B47 /* SecureBridgeExampleUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		04C7A11C09E7F4BCFAD6A4DB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				60B994039C629060382C5069 /* WebDist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5C1FB4AD4E01543B0B4A4665 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F7F6DCD66581246E80CF0A56 /* HandshakeUITest.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B62FD38FFD663799C915E055 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E6D763BC73D4DE1D2FEF66E0 /* ContentView.swift in Sources */,
+				33D8289B848CA71BEA1546BF /* ExampleApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B52D0E90D97DEAB2778E9296 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 10055C7D209384FB84CE7E72 /* SecureBridgeExample */;
+			targetProxy = 06E0AAEEA5A80C0C85A5E9BB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		20BFCA3AB067E9ECA8CCE2E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.securebridge.example;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4CBC74D5DA74E2BD43A0AD0A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.securebridge.example;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6566436DD809669D4042B144 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A6521029CFEA0A273E469EDD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AE16EE5233ED280A0CD437C3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.securebridge.SecureBridgeExampleUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SecureBridgeExample;
+			};
+			name = Release;
+		};
+		F64F6EA8445806C30D7B9759 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.securebridge.SecureBridgeExampleUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SecureBridgeExample;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		19479D194558849E1B1B4E86 /* Build configuration list for PBXProject "SecureBridgeExample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A6521029CFEA0A273E469EDD /* Debug */,
+				6566436DD809669D4042B144 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		22386C356E1B99C61209D206 /* Build configuration list for PBXNativeTarget "SecureBridgeExample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				20BFCA3AB067E9ECA8CCE2E7 /* Debug */,
+				4CBC74D5DA74E2BD43A0AD0A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C14524A23DA274B9D1EDBCFB /* Build configuration list for PBXNativeTarget "SecureBridgeExampleUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F64F6EA8445806C30D7B9759 /* Debug */,
+				AE16EE5233ED280A0CD437C3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5D4CE900E84508E0F3F62BF4 /* XCLocalSwiftPackageReference "../SecureBridge" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../SecureBridge;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5D0A1AD2F97352CE0811C23F /* SecureBridge */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SecureBridge;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AC4EA262ECF8542112F1779D /* Project object */;
+}

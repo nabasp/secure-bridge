@@ -75,10 +75,9 @@ enum TransportScript {
             return origin === entry;
           });
           if (!originAllowed || window !== window.top) { return; }
-          var provided = false;
           function providePort() {
-            if (provided) { return; }
-            provided = true;
+            // Fresh channel per request: the SDK may reconnect after closing
+            // its previous port (ports are single-use).
             var channel = new MessageChannel();
             var sdkPort = channel.port1;
             sdkPort.onmessage = function (event) {
@@ -87,7 +86,8 @@ enum TransportScript {
               }
             };
             window.__sbDeliver = function (text) { sdkPort.postMessage(text); };
-            window.postMessage('\(portHandoffMarker)', origin === 'null' ? '*' : origin, [channel.port2]);
+            // '/' targets our own origin and stays valid for file:// pages
+            window.postMessage('\(portHandoffMarker)', '/', [channel.port2]);
           }
           // The page SDK asks for the port when it is ready to receive it —
           // an unsolicited handoff at document start would race page scripts.

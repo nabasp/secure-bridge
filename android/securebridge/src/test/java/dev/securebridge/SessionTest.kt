@@ -192,3 +192,15 @@ class SessionTest {
         const val SESSION_ID = "0f8fad5b-d9cb-469f-a165-70867728950e"
     }
 }
+
+class RateLimiterTest {
+    @org.junit.Test
+    fun subOnePerSecondRatesAllowTheirBurst() {
+        // 5 attempts/minute: refill 0.083/s, burst capacity 5 — the handshake
+        // limiter regression (capacity < 1 locked out ALL handshakes)
+        val limiter = dev.securebridge.internal.RateLimiter(5.0 / 60.0, 0L, 5.0)
+        repeat(5) { org.junit.Assert.assertTrue(limiter.tryAcquire(0L)) }
+        org.junit.Assert.assertFalse(limiter.tryAcquire(0L))
+        org.junit.Assert.assertTrue(limiter.tryAcquire(12_000L))
+    }
+}

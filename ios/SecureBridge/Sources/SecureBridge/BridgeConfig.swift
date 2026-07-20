@@ -68,10 +68,22 @@ public struct BridgeConfig: Sendable {
                 )
             }
             if !origin.hasPrefix("https://"), !origin.hasPrefix("http://"), !origin.hasPrefix("file://") {
-                throw BridgeError(
-                    .configInvalid,
-                    "Origin \"\(origin)\" is not a valid origin. Expected scheme://host[:port] "
-                        + "with no path, e.g. https://app.company.com."
+                // Custom app schemes (WKURLSchemeHandler) are the canonical way
+                // to serve bundled content with a real origin — allowed, loudly.
+                guard let schemeRange = origin.range(of: "://"), !origin.hasPrefix("://"),
+                      origin[origin.startIndex..<schemeRange.lowerBound]
+                      .allSatisfy({ $0.isLetter || $0.isNumber || $0 == "+" || $0 == "-" || $0 == "." }),
+                      origin.distance(from: schemeRange.upperBound, to: origin.endIndex) > 0
+                else {
+                    throw BridgeError(
+                        .configInvalid,
+                        "Origin \"\(origin)\" is not a valid origin. Expected scheme://host[:port] "
+                            + "with no path, e.g. https://app.company.com."
+                    )
+                }
+                warn(
+                    "[SecureBridge] Custom-scheme origin \"\(origin)\": make sure the only handler "
+                        + "for this scheme is a WKURLSchemeHandler you control."
                 )
             }
             if origin.hasPrefix("https://*.") {

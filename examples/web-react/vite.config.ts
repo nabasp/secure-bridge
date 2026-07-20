@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  // relative asset paths so the build also works from file:// bundles
+  base: './',
   server: {
     port: 5173,
     strictPort: true,
