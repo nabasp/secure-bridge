@@ -34,7 +34,7 @@ function ConnectionPanel() {
   const [handshakeMs, setHandshakeMs] = useState<number | null>(null)
   const startRef = useRef(0)
 
-  useEffect(() => {    
+  useEffect(() => {
     const offs = [
       bridge.onStateChange((next) => {
         if (next === 'connecting') startRef.current = performance.now()
