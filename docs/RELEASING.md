@@ -34,16 +34,25 @@ Workflow: [`.github/workflows/release-npm.yml`](../.github/workflows/release-npm
    Do this for **all three** packages: `@secure-bridge/core`, `@secure-bridge/web`,
    `@secure-bridge/react`.
 
-3. **First-publish note (chicken-and-egg).** A trusted publisher can only be
-   configured on a package that already exists on npm. For the very first
-   release of each brand-new package you have two options:
-   - Preferred: use npm's _pending trusted publisher_ setup if available for your
-     account (configure the publisher before the package exists), then run the
-     workflow; **or**
-   - One-time bootstrap: publish `0.1.0` once from your machine with
-     `npm publish --access public` (requires an npm login/token locally), then
-     add the trusted publisher per the table above. Every subsequent release goes
-     through the tokenless workflow.
+3. **First-publish bootstrap (required).** npm cannot create a package's first
+   version over OIDC, and a trusted publisher can only be added to a package that
+   already exists ([npm/cli#8544](https://github.com/npm/cli/issues/8544)) — a
+   brand-new package fails the workflow with a misleading `404`. So publish each
+   package once with a local login, then wire up trusted publishing:
+
+   ```sh
+   npm login   # member of the secure-bridge org
+   pnpm build
+   for pkg in core web react; do
+     ( cd "packages/$pkg" && npm publish "$(pnpm pack | tail -n1)" --access public )
+   done
+   ```
+
+   This creates all three at `0.1.0`; make the next CI release a bumped version
+   (publishing over an existing version is rejected). After the packages exist,
+   add the trusted publisher per the table above — every later release runs
+   tokenless. The `nabasp` / `secure-bridge` / `release-npm.yml` values are
+   **case-sensitive** and must match GitHub exactly, or the publish 404s again.
 
 No repository secrets are required for steady-state releases — only the
 `id-token: write` permission already declared in the workflow.
