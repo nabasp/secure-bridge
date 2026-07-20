@@ -3,6 +3,18 @@
   "version": "0.1.0",
   "description": "Secure Bridge browser SDK — WebCrypto-backed secure transport to the native host",
   "license": "MIT",
+  "author": "Muhammed Nabas PM <nabasp06@gmail.com> (https://github.com/nabasp)",
+  "keywords": [
+    "secure-bridge",
+    "webview",
+    "bridge",
+    "webcrypto",
+    "browser",
+    "postmessage",
+    "native-bridge",
+    "transport",
+    "security"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nabasp/secure-bridge.git",

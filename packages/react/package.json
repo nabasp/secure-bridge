@@ -3,6 +3,17 @@
   "version": "0.1.0",
   "description": "React bindings for Secure Bridge — provider and hooks over @secure-bridge/web",
   "license": "MIT",
+  "author": "Muhammed Nabas PM <nabasp06@gmail.com> (https://github.com/nabasp)",
+  "keywords": [
+    "secure-bridge",
+    "react",
+    "hooks",
+    "webview",
+    "bridge",
+    "native-bridge",
+    "provider",
+    "security"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nabasp/secure-bridge.git",
