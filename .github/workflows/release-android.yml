@@ -45,33 +45,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Set up Gradle (with cache)
-        uses: gradle/actions/setup-gradle@v4
+      # Shared Android setup (JDK 17 + Android SDK + Gradle cache).
+      - uses: ./.github/actions/setup-android
 
       - name: Resolve version
         id: version
-        run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            VERSION="${{ github.event.inputs.version }}"
-          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-          else
-            VERSION="$(sed -n 's/^VERSION_NAME=//p' gradle.properties)"
-          fi
-          if [ -z "$VERSION" ]; then
-            echo "::error::could not resolve a version to publish"
-            exit 1
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Publishing version $VERSION"
+        uses: ./.github/actions/resolve-release-version
+        with:
+          input-version: ${{ github.event.inputs.version }}
+          fallback: file:gradle
 
       - name: Verify required secrets are present
         env:

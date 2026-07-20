@@ -1,0 +1,112 @@
+name: PR Validation
+
+# The Pull Request validation pipeline. Runs ONLY on pull requests targeting main
+# and must pass before a PR can be merged. It publishes nothing — release is handled
+# by the separate release-*.yml workflows.
+#
+# Platforms run in parallel via reusable workflows; the `changes` job skips a
+# platform whose files did not change. The `validate` job is the single required
+# status check: it passes when every needed job succeeded or was skipped, so a
+# path-skipped platform never blocks a merge.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+# Cancel superseded runs when new commits are pushed to the same PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect changed platforms
+    runs-on: ubuntu-latest
+    outputs:
+      js: ${{ steps.filter.outputs.js }}
+      android: ${{ steps.filter.outputs.android }}
+      ios: ${{ steps.filter.outputs.ios }}
+      spec: ${{ steps.filter.outputs.spec }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            js:
+              - 'packages/**'
+              - 'examples/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'tsconfig*.json'
+              - 'eslint.config.mjs'
+              - '.prettier*'
+              - 'turbo.json'
+            android:
+              - 'android/**'
+            ios:
+              - 'ios/**'
+              - 'Package.swift'
+              - '.swiftlint.yml'
+            spec:
+              - 'protocol-spec/**'
+
+  js:
+    name: JS
+    needs: changes
+    if: needs.changes.outputs.js == 'true' || needs.changes.outputs.spec == 'true'
+    uses: ./.github/workflows/reusable-validate-js.yml
+
+  android:
+    name: Android
+    needs: changes
+    if: needs.changes.outputs.android == 'true' || needs.changes.outputs.spec == 'true'
+    uses: ./.github/workflows/reusable-validate-android.yml
+
+  ios:
+    name: iOS
+    needs: changes
+    if: needs.changes.outputs.ios == 'true' || needs.changes.outputs.spec == 'true'
+    uses: ./.github/workflows/reusable-validate-ios.yml
+
+  vectors:
+    name: Vectors
+    needs: changes
+    if: >-
+      needs.changes.outputs.js == 'true' ||
+      needs.changes.outputs.android == 'true' ||
+      needs.changes.outputs.ios == 'true' ||
+      needs.changes.outputs.spec == 'true'
+    uses: ./.github/workflows/reusable-validate-vectors.yml
+
+  validate:
+    name: PR validation passed
+    if: always()
+    needs: [changes, js, android, ios, vectors]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gate on required jobs
+        run: |
+          set -euo pipefail
+          for job in changes js android ios vectors; do
+            case "$job" in
+              changes) result='${{ needs.changes.result }}' ;;
+              js)      result='${{ needs.js.result }}' ;;
+              android) result='${{ needs.android.result }}' ;;
+              ios)     result='${{ needs.ios.result }}' ;;
+              vectors) result='${{ needs.vectors.result }}' ;;
+            esac
+            echo "$job: $result"
+            if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
+              echo "::error::required job '$job' did not pass ($result)"
+              exit 1
+            fi
+          done
+          echo "All required jobs passed or were skipped."

@@ -43,34 +43,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select latest stable Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
-
-      - name: Cache SwiftPM
-        uses: actions/cache@v4
-        with:
-          path: |
-            .build
-            ~/Library/Caches/org.swift.swiftpm
-          key: spm-${{ runner.os }}-${{ hashFiles('Package.swift') }}
-          restore-keys: |
-            spm-${{ runner.os }}-
+      # Shared iOS setup (Xcode + SwiftPM cache).
+      - uses: ./.github/actions/setup-swift
 
       - name: Resolve version
         id: version
-        run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            V="${{ github.event.inputs.version }}"
-          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            V="${GITHUB_REF_NAME#v}"
-          else
-            echo "::error::no version — push a v* tag or pass the version input"
-            exit 1
-          fi
-          echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "Releasing SecureBridge $V"
+        uses: ./.github/actions/resolve-release-version
+        with:
+          input-version: ${{ github.event.inputs.version }}
 
       - name: Validate Package.swift (manifest + exported product)
         run: swift package describe

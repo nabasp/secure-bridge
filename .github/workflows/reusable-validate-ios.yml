@@ -1,0 +1,44 @@
+name: Validate iOS
+
+# Reusable: SwiftLint, manifest validation, unit tests and library build for the
+# SecureBridge Swift package. Called by pr-validation.yml. Publishes nothing.
+# iOS ships as source via a Git tag, so there is no artifact to upload.
+
+on:
+  workflow_call:
+
+jobs:
+  ios:
+    name: iOS — swiftlint, validate, test, build
+    runs-on: macos-15
+    steps:
+      # checkout first so the local composite action (./.github/actions/...) resolves.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-swift
+
+      # Stage 4 — static analysis. SwiftLint is not on the macos-15 image, install it.
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
+      - name: SwiftLint
+        run: swiftlint lint --config .swiftlint.yml
+
+      # Stage 5 — code validation (manifest + dependency resolve).
+      - name: Validate Swift package
+        run: |
+          swift package describe --package-path ios/SecureBridge
+          swift package resolve --package-path ios/SecureBridge
+
+      # Stage 6 — unit tests (incl. vector parity + security rules).
+      - name: Unit tests
+        run: swift test --package-path ios/SecureBridge
+
+      # Stage 7 — build the library (host + iOS Simulator). Device build is kept in
+      # the release workflow only, to keep PR validation fast.
+      - name: Build library
+        run: |
+          swift build --package-path ios/SecureBridge
+          xcodebuild build -scheme SecureBridge -destination 'generic/platform=iOS Simulator'

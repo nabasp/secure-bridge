@@ -1,0 +1,20 @@
+name: Setup Android toolchain
+description: JDK + Android SDK + Gradle cache (dependency, build and wrapper caches). Single source of truth for Android setup.
+
+inputs:
+  java-version:
+    description: Temurin JDK version.
+    default: '17'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java-version }}
+
+    - uses: android-actions/setup-android@v3
+
+    # Provides the Gradle dependency cache, build cache and wrapper cache.
+    - uses: gradle/actions/setup-gradle@v4

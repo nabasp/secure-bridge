@@ -43,9 +43,13 @@ android {
 // Sync (not Copy) so a rebuild with a new bundle hash cannot leave a stale
 // orphaned asset behind alongside the current one.
 val copyWebDist by tasks.registering(Sync::class) {
-    from(rootProject.projectDir.resolve("../examples/web-react/dist"))
+    // Local (not a top-level script `val`, which would become a script-object field)
+    // so the onlyIf spec captures a plain serializable File rather than a reference to
+    // the script/`rootProject` object, which the configuration cache cannot serialize.
+    val webDistDir = rootProject.projectDir.resolve("../examples/web-react/dist")
+    from(webDistDir)
     into(layout.projectDirectory.dir("src/main/assets/web"))
-    onlyIf { rootProject.projectDir.resolve("../examples/web-react/dist/index.html").exists() }
+    onlyIf { webDistDir.resolve("index.html").exists() }
 }
 
 tasks.named("preBuild") { dependsOn(copyWebDist) }
