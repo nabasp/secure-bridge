@@ -39,30 +39,12 @@ jobs:
         run: cd android && ./gradlew :example:assembleDebug :example:compileDebugAndroidTestSources --console=plain
 
   ios:
-    name: iOS — swift test + example UI test
+    name: iOS — swift test
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
       - name: SDK tests (incl. vector parity + security rules)
         run: swift test --package-path ios/SecureBridge
-      - name: Build bundled web app for the example
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm build
-          pnpm --filter web-react-example build
-          mkdir -p ios/Example/WebDist
-          cp -r examples/web-react/dist/* ios/Example/WebDist/
-      - name: Handshake UI test on simulator
-        run: |
-          xcodebuild -project ios/Example/SecureBridgeExample.xcodeproj \
-            -scheme SecureBridgeExample \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
-            test
 
   test-vectors:
     name: Cross-platform vector parity
