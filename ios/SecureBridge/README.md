@@ -6,6 +6,30 @@ WKContentWorld**; `frameInfo.securityOrigin` and `isMainFrame` are validated
 on every message; handlers are removed on `detach()`/deinit. Crypto is
 CryptoKit (`HMAC<SHA256>`, `AES.GCM`, HKDF per RFC 5869).
 
+## Installation (Swift Package Manager)
+
+In Xcode: **File → Add Package Dependencies…**, enter
+`https://github.com/nabasp/secure-bridge.git`, and pick the latest version.
+
+Or in a `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/nabasp/secure-bridge.git", from: "0.1.0")
+],
+targets: [
+    .target(
+        name: "YourApp",
+        dependencies: [
+            .product(name: "SecureBridge", package: "secure-bridge")
+        ]
+    )
+]
+```
+
+The package's `Package.swift` lives at the repository root (it reuses the sources
+under `ios/SecureBridge/`), so no extra configuration is needed. Requires iOS 14+.
+
 ## Quick start
 
 ```swift
