@@ -1,0 +1,58 @@
+name: Validate Android
+
+# Reusable: Android Lint, compile, unit tests, assemble the AAR + example, and
+# verify the artifact. Called by pr-validation.yml. Publishes nothing.
+
+on:
+  workflow_call:
+
+defaults:
+  run:
+    working-directory: android
+
+jobs:
+  android:
+    name: Android — lint, test, assemble, verify
+    runs-on: ubuntu-latest
+    steps:
+      # checkout first so the local composite action (./.github/actions/...) resolves.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-android
+
+      # Stage 4 — static analysis.
+      - name: Android Lint
+        run: ./gradlew :securebridge:lint --console=plain
+
+      # Stage 5 — code validation (Gradle config + sources compile).
+      - name: Compile sources + instrumented test sources
+        run: ./gradlew :securebridge:compileDebugSources :example:compileDebugAndroidTestSources --console=plain
+
+      # Stage 6 — unit tests (incl. vector parity + security grep tests).
+      - name: Unit tests
+        run: ./gradlew :securebridge:testDebugUnitTest --console=plain
+
+      # Stage 7 — build the AAR + example app.
+      - name: Assemble AAR + example
+        run: ./gradlew :securebridge:assembleRelease :example:assembleDebug --console=plain
+
+      # Stage 8 — artifact validation.
+      - name: Verify AAR artifact
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          aars=(securebridge/build/outputs/aar/*.aar)
+          if [ ${#aars[@]} -eq 0 ]; then
+            echo "::error::no AAR produced under securebridge/build/outputs/aar/"
+            exit 1
+          fi
+          for f in "${aars[@]}"; do echo "ok: $f"; done
+
+      - name: Upload Android AAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-aar
+          path: android/securebridge/build/outputs/aar/*.aar
+          retention-days: 7

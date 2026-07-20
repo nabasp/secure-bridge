@@ -1,0 +1,58 @@
+name: Validate JS
+
+# Reusable: lint, validate, test, build and verify the npm packages. Called by
+# pr-validation.yml. Publishes nothing.
+
+on:
+  workflow_call:
+
+jobs:
+  js:
+    name: JS — lint, build, test, size, verify
+    runs-on: ubuntu-latest
+    steps:
+      # checkout first so the local composite action (./.github/actions/...) resolves.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-js
+
+      # Stage 4 — static analysis. `pnpm lint` = ESLint + Prettier check, and each
+      # package's lint also runs `tsc -p tsconfig.json`, covering Stage 5 (TS check).
+      - name: Static analysis (ESLint + Prettier + tsc)
+        run: pnpm lint
+
+      # Stage 7 — build (produces packages/*/dist for tests, size and verify).
+      - name: Build
+        run: pnpm build
+
+      # Stage 6 — unit tests.
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Web bundle size budget (≤ 12 kB min+gzip)
+        run: pnpm --filter @secure-bridge/web size
+
+      # Stage 8 — artifact validation. Ensure each package built its entry + types,
+      # and that the publishable tarball resolves (dry run — nothing is published).
+      - name: Verify package artifacts
+        run: |
+          set -euo pipefail
+          for pkg in core web react; do
+            for f in "packages/$pkg/dist/index.js" "packages/$pkg/dist/index.d.ts"; do
+              if [ ! -f "$f" ]; then
+                echo "::error::missing build artifact: $f"
+                exit 1
+              fi
+              echo "ok: $f"
+            done
+            pnpm --filter "@secure-bridge/$pkg" exec npm pack --dry-run
+          done
+
+      - name: Upload npm dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-dist
+          path: packages/*/dist
+          retention-days: 7

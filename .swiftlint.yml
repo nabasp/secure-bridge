@@ -1,0 +1,12 @@
+# SwiftLint config for the SecureBridge Swift package. Intentionally lenient so it
+# passes on the current code; tighten by removing entries from disabled_rules as the
+# codebase adopts the rules.
+included:
+  - ios/SecureBridge/Sources
+  - ios/SecureBridge/Tests
+excluded:
+  - ios/Example
+  - .build
+disabled_rules:
+  - todo
+  - line_length

@@ -1,0 +1,36 @@
+name: Validate vectors
+
+# Reusable: cross-platform test-vector parity. Proves the reference vectors are
+# reproducible and that the TypeScript, Kotlin and Swift implementations agree.
+# Called by pr-validation.yml. Publishes nothing.
+
+on:
+  workflow_call:
+
+jobs:
+  vectors:
+    name: Cross-platform vector parity
+    runs-on: macos-15
+    steps:
+      # checkout first so the local composite actions (./.github/actions/...) resolve.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-js
+      - uses: ./.github/actions/setup-android
+      - uses: ./.github/actions/setup-swift
+
+      - name: Vectors are reproducible from the reference implementation
+        run: |
+          pnpm gen-vectors
+          git diff --exit-code protocol-spec/test-vectors
+
+      - name: TypeScript vector suite
+        run: pnpm --filter @secure-bridge/core exec vitest run test/vectors.test.ts
+
+      - name: Kotlin vector suite
+        run: cd android && ./gradlew :securebridge:testDebugUnitTest --tests 'dev.securebridge.VectorTest' --console=plain
+
+      - name: Swift vector suite
+        run: swift test --package-path ios/SecureBridge --filter VectorTests

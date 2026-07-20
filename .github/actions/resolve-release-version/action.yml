@@ -1,0 +1,35 @@
+name: Resolve release version
+description: Resolve a release version from a workflow input, a v* tag, or (optionally) gradle.properties. Replaces the duplicated version-resolution shell in the release workflows.
+
+inputs:
+  input-version:
+    description: Explicit version (e.g. from workflow_dispatch). Takes precedence over the tag.
+    default: ''
+  fallback:
+    description: Fallback source when there is no input and no v* tag. `none` or `file:gradle`.
+    default: none
+
+outputs:
+  version:
+    description: The resolved version (without a leading `v`).
+    value: ${{ steps.resolve.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - id: resolve
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.input-version }}" ]; then
+          VERSION="${{ inputs.input-version }}"
+        elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+          VERSION="${GITHUB_REF_NAME#v}"
+        elif [ "${{ inputs.fallback }}" = "file:gradle" ]; then
+          VERSION="$(sed -n 's/^VERSION_NAME=//p' android/gradle.properties)"
+        fi
+        if [ -z "$VERSION" ]; then
+          echo "::error::could not resolve a version to publish"
+          exit 1
+        fi
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        echo "Resolved version $VERSION"
