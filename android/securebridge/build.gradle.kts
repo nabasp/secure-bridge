@@ -1,6 +1,9 @@
+import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
+
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
+    id("com.vanniktech.maven.publish")
 }
 
 android {
@@ -27,10 +30,34 @@ android {
             isReturnDefaultValues = false
         }
     }
+}
 
-    publishing {
-        singleVariant("release") {
-            withSourcesJar()
+// Coordinates, POM metadata, Sonatype Central Portal host, automatic release and
+// signing are all read from gradle.properties (GROUP / POM_ARTIFACT_ID /
+// VERSION_NAME / POM_* / SONATYPE_* / RELEASE_SIGNING_ENABLED). This block only
+// declares how the Android release variant is packaged for publishing.
+mavenPublishing {
+    configure(
+        AndroidSingleVariantLibrary(
+            variant = "release",
+            sourcesJar = true,
+            publishJavadocJar = true,
+        ),
+    )
+}
+
+// Secondary target: GitHub Packages. The Maven Central publication is created by
+// the plugin above; here we add GitHub Packages as an extra Maven repository so
+// `publishAllPublicationsToGitHubPackagesRepository` can mirror the same artifacts.
+publishing {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/nabasp/secure-bridge")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR")
+                password = System.getenv("GITHUB_TOKEN")
+            }
         }
     }
 }

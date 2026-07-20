@@ -1,9 +1,9 @@
 # Releasing
 
-How the Secure Bridge packages are published. Currently covers the **npm**
-packages (`@secure-bridge/core`, `@secure-bridge/web`, `@secure-bridge/react`).
-Android (Maven) and iOS (SwiftPM/CocoaPods) release jobs are planned but not yet
-wired up.
+How the Secure Bridge packages are published. Covers the **npm** packages
+(`@secure-bridge/core`, `@secure-bridge/web`, `@secure-bridge/react`) and the
+**Android** library (Maven Central + GitHub Packages). The iOS
+(SwiftPM/CocoaPods) release job is planned but not yet wired up.
 
 ## npm — Trusted Publishing (OIDC)
 
@@ -75,3 +75,83 @@ skips the tag-match check).
   generate provenance.
 - Requirements baked into the workflow: npm ≥ 11.5.1 (installed via
   `npm i -g npm@latest`) and Node ≥ 22.14.
+
+## Android — Maven Central + GitHub Packages
+
+The `:securebridge` library publishes to **Maven Central** (via the Sonatype
+Central Portal) as the primary registry, and is mirrored to **GitHub Packages**.
+Coordinate: **`io.github.nabasp:securebridge:<version>`** (the Kotlin
+`namespace` stays `dev.securebridge`). Publishing uses the
+[vanniktech gradle-maven-publish-plugin](https://vanniktech.github.io/gradle-maven-publish-plugin/),
+which handles Central Portal upload, GPG signing, the sources/javadoc JARs, POM
+generation, and automatic close/release of the deployment.
+
+Workflow: [`.github/workflows/android-release.yml`](../.github/workflows/android-release.yml).
+Publishing config lives in `android/gradle.properties` (coordinates, POM,
+`SONATYPE_HOST`, signing) and `android/securebridge/build.gradle.kts`.
+
+### Required GitHub secrets
+
+Add these under **Repo → Settings → Secrets and variables → Actions**. Never
+hardcode them.
+
+| Secret                   | What it is                                                           |
+| ------------------------ | -------------------------------------------------------------------- |
+| `MAVEN_CENTRAL_USERNAME` | Sonatype Central Portal user-token **username**                      |
+| `MAVEN_CENTRAL_PASSWORD` | Sonatype Central Portal user-token **password**                      |
+| `SIGNING_KEY`            | ASCII-armored GPG **private** key (whole block, incl. header/footer) |
+| `SIGNING_PASSWORD`       | passphrase for that GPG key                                          |
+
+`GITHUB_TOKEN` (used for GitHub Packages and the Release) is provided
+automatically — no setup.
+
+### One-time setup (connection requirements)
+
+1. **Verify the namespace.** Register at
+   [central.sonatype.com](https://central.sonatype.com) and verify the
+   `io.github.nabasp` namespace — it is confirmed automatically through your
+   GitHub account (no domain needed). Then generate a **user token** (Account →
+   Generate User Token) and store the two halves as `MAVEN_CENTRAL_USERNAME` /
+   `MAVEN_CENTRAL_PASSWORD`.
+
+2. **Create a GPG signing key** and publish its public half so Central can verify
+   signatures:
+
+   ```sh
+   gpg --gen-key                                   # note the KEY_ID
+   gpg --keyserver keyserver.ubuntu.com --send-keys KEY_ID
+   gpg --armor --export-secret-keys KEY_ID         # -> paste into SIGNING_KEY
+   ```
+
+   Store the armored private key as `SIGNING_KEY` and its passphrase as
+   `SIGNING_PASSWORD`. (The workflow passes these to Gradle as
+   `ORG_GRADLE_PROJECT_signingInMemoryKey` / `...KeyPassword`.)
+
+### Cutting a release
+
+The Android library is versioned in lockstep with the JS packages. Pushing a
+`v*` tag triggers **both** `release-npm.yml` and `android-release.yml`.
+
+```sh
+# bump android/gradle.properties VERSION_NAME (and the JS versions), commit, then:
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+You can also run it from the **Actions** tab via _Run workflow_ and pass an
+explicit `version` input (manual runs skip the GitHub Release step).
+
+The job: sets up JDK 17 + Android SDK + Gradle cache → verifies the required
+secrets are present → clean build + unit tests → assembles the AAR and runs
+`publishToMavenLocal` to **verify every publication artifact** (`.aar`,
+`-sources.jar`, `-javadoc.jar`, `.module`, `.pom`) and exercise signing → uploads
+to Maven Central (auto-released) → mirrors to GitHub Packages → creates a GitHub
+Release with the AAR attached. It fails fast on failing tests, a broken build,
+signing errors, missing secrets, or a missing artifact.
+
+### Consuming from GitHub Packages
+
+Maven Central needs no consumer config. GitHub Packages requires the consumer to
+add the repo with a token that has `read:packages` (see
+[`android/securebridge/README.md`](../android/securebridge/README.md)) — which is
+why Maven Central is the primary channel.

@@ -5,6 +5,41 @@ Kotlin library (`dev.securebridge`, minSdk 24) providing the native side of
 `addWebMessageListener` channel. `addJavascriptInterface` is never used —
 and there is a test proving it.
 
+## Installation
+
+Published to Maven Central as `io.github.nabasp:securebridge`. Add the dependency
+(and `mavenCentral()` if it isn't already in your repositories):
+
+```kotlin
+// build.gradle.kts
+dependencies {
+    implementation("io.github.nabasp:securebridge:0.1.0")
+}
+```
+
+<details>
+<summary>Or from GitHub Packages</summary>
+
+GitHub Packages requires authentication even for public artifacts. Add the repo
+with a token that has `read:packages`:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        maven {
+            url = uri("https://maven.pkg.github.com/nabasp/secure-bridge")
+            credentials {
+                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+                password = providers.gradleProperty("gpr.token").orNull ?: System.getenv("GITHUB_TOKEN")
+            }
+        }
+    }
+}
+```
+
+</details>
+
 ## Quick start
 
 ```kotlin
