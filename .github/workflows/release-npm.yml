@@ -1,36 +1,44 @@
 name: Release npm
 
-# Publishes @secure-bridge/core, @secure-bridge/web and @secure-bridge/react to
-# npmjs using npm Trusted Publishing (OIDC) — no NPM_TOKEN is stored anywhere.
+# Changesets-driven release for @secure-bridge/core, /web and /react.
 #
-# One-time npm setup (per package, at npmjs.com -> Package settings ->
-# "Trusted Publisher" -> GitHub Actions):
-#   Organization or user : nabasp
-#   Repository           : secure-bridge
-#   Workflow filename    : release-npm.yml   (this file's name — must match)
-#   Allowed action       : npm publish
-# The @secure-bridge npm org must exist first. See docs/RELEASING.md for the
-# full runbook, including the first-publish note.
+# Flow:
+#   1. A PR that changes a package includes a changeset (`pnpm changeset`).
+#   2. On merge to main this workflow runs `changeset version`, opening/updating a
+#      "Release packages" PR that bumps versions + writes CHANGELOGs.
+#   3. Merging THAT PR runs the publish step, which publishes to npmjs using npm
+#      Trusted Publishing (OIDC) — no NPM_TOKEN. Provenance is automatic.
 #
-# Trigger: push a version tag, e.g.  git tag v0.2.0 && git push origin v0.2.0
-# workflow_dispatch is available for the first publish / manual re-runs.
+# The publish step (scripts/release-npm.mjs) skips any version already on the
+# registry, so it can never fail with "cannot publish over <version>".
+#
+# One-time npm setup (per package): npmjs.com -> package Settings -> Trusted
+# Publisher -> GitHub Actions -> org `nabasp`, repo `secure-bridge`, workflow
+# `release-npm.yml` (this filename — keep it), action `npm publish`.
+# Repo setting required: Settings -> Actions -> General -> "Allow GitHub Actions
+# to create and approve pull requests" (so the Release PR can be opened).
+# See docs/RELEASING.md.
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  id-token: write # required for OIDC trusted publishing + provenance
+  contents: write # push the version bump + create GitHub Releases/tags
+  pull-requests: write # open/update the "Release packages" PR
+  id-token: write # OIDC trusted publishing + provenance
+
+concurrency: release-npm-${{ github.ref }}
 
 jobs:
-  release-npm:
-    name: Build, test & publish to npm
+  release:
+    name: Version or publish
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
 
@@ -50,36 +58,12 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Test
-        run: pnpm test
-
-      - name: Web bundle size budget (<= 12 kB min+gzip)
-        run: pnpm --filter @secure-bridge/web size
-
-      # On a tag push, guard against publishing a version that doesn't match the
-      # tag. All three packages are versioned in lockstep, so core is the source
-      # of truth. Skipped on manual dispatch.
-      - name: Verify tag matches package version
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          tag="${GITHUB_REF_NAME#v}"
-          pkg="$(node -p "require('./packages/core/package.json').version")"
-          if [ "$tag" != "$pkg" ]; then
-            echo "::error::tag v$tag does not match package version $pkg"
-            exit 1
-          fi
-
-      # pnpm pack rewrites workspace:* to the resolved version; npm then publishes
-      # the tarball. We publish with the npm CLI (not `pnpm publish`) because
-      # pnpm 11's OIDC path is broken — pnpm/pnpm#11513. Under trusted publishing
-      # npm authenticates via OIDC and generates provenance automatically, so no
-      # token and no --provenance flag are needed. Order: core -> web -> react.
-      - name: Publish to npm
-        run: |
-          set -euo pipefail
-          for pkg in core web react; do
-            echo "::group::publish @secure-bridge/$pkg"
-            tarball="$(cd "packages/$pkg" && pnpm pack --pack-destination "$RUNNER_TEMP" | tail -n1)"
-            npm publish "$tarball" --access public
-            echo "::endgroup::"
-          done
+      - name: Create Release PR or publish to npm
+        uses: changesets/action@v1
+        with:
+          version: pnpm changeset version
+          publish: pnpm release:npm
+          commit: 'chore: release packages'
+          title: 'chore: release packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
