@@ -1,9 +1,9 @@
 # Releasing
 
-How the Secure Bridge packages are published. Covers the **npm** packages
-(`@secure-bridge/core`, `@secure-bridge/web`, `@secure-bridge/react`) and the
-**Android** library (Maven Central + GitHub Packages). The iOS
-(SwiftPM/CocoaPods) release job is planned but not yet wired up.
+How the Secure Bridge packages are published: the **npm** packages
+(`@secure-bridge/core`, `@secure-bridge/web`, `@secure-bridge/react`), the
+**Android** library (Maven Central + GitHub Packages), and the **iOS** library
+(source-based Swift Package Manager).
 
 ## npm — Trusted Publishing (OIDC)
 
@@ -180,3 +180,47 @@ Maven Central needs no consumer config. GitHub Packages requires the consumer to
 add the repo with a token that has `read:packages` (see
 [`android/securebridge/README.md`](../android/securebridge/README.md)) — which is
 why Maven Central is the primary channel.
+
+## iOS — Swift Package Manager (source-based)
+
+The iOS library is distributed as **source** via SwiftPM. A root
+[`Package.swift`](../Package.swift) makes the repo itself the package (it reuses
+the sources under `ios/SecureBridge/`), so consumers install straight from a Git
+tag — no registry, no credentials, no secrets:
+
+```swift
+.package(url: "https://github.com/nabasp/secure-bridge.git", from: "0.1.0")
+```
+
+Workflow: [`.github/workflows/ios-release.yml`](../.github/workflows/ios-release.yml).
+
+### Cutting a release
+
+There is nothing to provision. Push a `v*` tag (the same tag used by the other
+pipelines) and SwiftPM picks it up as the version:
+
+```sh
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+The job selects the latest stable Xcode, then **validates** the package
+(`swift package describe` → `resolve` → `swift build` → `swift test`) and builds
+for **iOS Simulator and iOS Device**, and finally creates a GitHub Release with
+auto-generated notes (marked _prerelease_ when the tag contains a hyphen, e.g.
+`v1.0.0-rc.1`). It fails on an invalid manifest, a build failure, a test failure,
+or a failed resolution. You can also run it from the **Actions** tab.
+
+A pre-release tag must include the root `Package.swift`, so the first
+SwiftPM-installable version is the first tag cut after this change landed.
+
+### Why no XCFramework?
+
+A module-stable XCFramework requires `BUILD_LIBRARY_FOR_DISTRIBUTION=YES`, which
+emits a `.swiftinterface`. That fails to verify here because the public
+`SecureBridge` type has the **same name as its module** — references like
+`SecureBridge.Mode` resolve to the type instead of the module. Shipping a binary
+without library evolution would tie it to one exact Xcode version. So the library
+stays source-based (the primary, best-practice path for a pure-Swift package with
+no binary dependencies). A proper XCFramework would require renaming the
+`SecureBridge` type — a breaking API change deferred for now.
