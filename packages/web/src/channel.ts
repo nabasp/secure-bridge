@@ -19,6 +19,7 @@ export type PlatformChannel = RawTransport
 
 export const CHANNEL_OBJECT_NAME = 'SecureBridgeChannel'
 export const PORT_HANDOFF_MARKER = '__secure_bridge_port__'
+export const PORT_REQUEST_MARKER = '__secure_bridge_request_port__'
 
 /** Shape of the object androidx.webkit injects for a WebMessageListener. */
 interface InjectedChannelObject {
@@ -90,11 +91,29 @@ function ensureListening(): void {
     if (event.data !== PORT_HANDOFF_MARKER) return
     const port = event.ports?.[0]
     if (port === undefined) return
-    stashedPort = port
-    const waiters = portWaiters
-    portWaiters = []
-    for (const waiter of waiters) waiter(port)
+    // A port is single-use: hand it to exactly one waiter (or stash it).
+    const waiter = portWaiters.shift()
+    if (waiter === undefined) {
+      stashedPort = port
+    } else {
+      waiter(port)
+    }
   })
+}
+
+/**
+ * Ask a port provider (the iOS isolated-world shim, or a dev mock host) to
+ * hand over the channel port. Same-window signal, own origin as target —
+ * carries no data.
+ */
+function requestPort(): void {
+  const win = globalThis as unknown as Window
+  if (typeof win.postMessage !== 'function') return
+  try {
+    win.postMessage(PORT_REQUEST_MARKER, globalThis.location?.origin ?? '/')
+  } catch {
+    /* non-window contexts (tests) */
+  }
 }
 
 /** Test-only reset of the module-level discovery state. */
@@ -124,6 +143,7 @@ export function discoverChannel(options: DiscoverOptions): Promise<PlatformChann
     stashedPort = null
     return Promise.resolve(wrapMessagePort(port))
   }
+  requestPort()
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       portWaiters = portWaiters.filter((w) => w !== onPort)
@@ -144,6 +164,7 @@ export async function detectNativeHost(timeoutMs = 1500): Promise<boolean> {
   if (isInjectedChannel(injected)) return true
   ensureListening()
   if (stashedPort !== null) return true
+  requestPort()
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       portWaiters = portWaiters.filter((w) => w !== onPort)

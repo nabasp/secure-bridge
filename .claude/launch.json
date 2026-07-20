@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-react-example",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "web-react-example", "dev"],
+      "port": 5173
+    }
+  ]
+}

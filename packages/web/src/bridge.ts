@@ -36,6 +36,14 @@ export interface Bridge<T = unknown> {
   onError(listener: (error: BridgeError) => void): () => void
   onStateChange(listener: (state: SessionState) => void): () => void
   readonly state: SessionState
+  /** Read-only negotiated session info (IDs only — never key material). */
+  readonly sessionInfo: SessionInfo | null
+}
+
+export interface SessionInfo {
+  sessionId: string
+  version: number
+  mode: 1 | 2
 }
 
 export interface CreateBridgeOptions {
@@ -71,6 +79,7 @@ class WebBridge<T> implements Bridge<T> {
   private reconnectAttempt = 0
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
   private connectPromise: Promise<void> | null = null
+  private connectEpoch = 0
 
   private readonly messageListeners = new Set<(message: T) => void>()
   private readonly connectListeners = new Set<() => void>()
@@ -85,6 +94,12 @@ class WebBridge<T> implements Bridge<T> {
 
   get state(): SessionState {
     return this.machine.state
+  }
+
+  get sessionInfo(): SessionInfo | null {
+    const session = this.session
+    if (session === null || session.isClosed) return null
+    return { sessionId: session.sessionId, version: session.version, mode: session.mode }
   }
 
   onStateChange(listener: (state: SessionState) => void): () => void {
@@ -120,18 +135,25 @@ class WebBridge<T> implements Bridge<T> {
     if (this.machine.state === 'ready') return
     if (this.connectPromise !== null) return this.connectPromise
     this.explicitDisconnect = false
-    this.connectPromise = this.establish().finally(() => {
-      this.connectPromise = null
+    this.connectEpoch += 1
+    const promise = this.establish(this.connectEpoch).finally(() => {
+      if (this.connectPromise === promise) this.connectPromise = null
     })
-    return this.connectPromise
+    this.connectPromise = promise
+    return promise
   }
 
-  private async establish(): Promise<void> {
+  private async establish(epoch: number): Promise<void> {
     if (this.machine.state !== 'connecting') this.machine.transition('connecting')
     const channel = await this.channelFactory()
+    if (epoch !== this.connectEpoch) {
+      // disconnect() (or a newer connect) superseded this attempt mid-flight
+      channel?.close()
+      throw bridgeError('DISCONNECTED')
+    }
     if (channel === null) {
       this.machine.transition('closed')
-      throw bridgeError(
+      const error = bridgeError(
         'HANDSHAKE_FAILED',
         `No native host channel appeared within ${DEFAULTS.timeoutMs} ms.\n` +
           'Common causes:\n' +
@@ -139,6 +161,8 @@ class WebBridge<T> implements Bridge<T> {
           '  2. The page origin is not in the native allowedOrigins list.\n' +
           '  3. The page is running in a standalone browser with no native host.',
       )
+      this.emitError(error)
+      throw error
     }
     this.channel = channel
     this.machine.transition('handshaking')
@@ -146,9 +170,17 @@ class WebBridge<T> implements Bridge<T> {
     try {
       await this.runHandshake(channel)
     } catch (error) {
-      this.teardownChannel()
-      if (this.machine.state !== 'closed') this.machine.transition('closed')
+      if (epoch === this.connectEpoch) {
+        this.teardownChannel()
+        if (this.machine.state !== 'closed') this.machine.transition('closed')
+        if (isBridgeError(error)) this.emitError(error)
+      }
       throw error
+    }
+    if (epoch !== this.connectEpoch) {
+      this.session?.close()
+      this.session = null
+      throw bridgeError('DISCONNECTED')
     }
 
     this.machine.transition('ready')
@@ -343,6 +375,8 @@ class WebBridge<T> implements Bridge<T> {
 
   disconnect(): void {
     this.explicitDisconnect = true
+    this.connectEpoch += 1
+    this.connectPromise = null
     if (this.reconnectTimer !== null) clearTimeout(this.reconnectTimer)
     if (this.machine.state === 'ready') {
       // best-effort courtesy notification
@@ -419,7 +453,6 @@ class WebBridge<T> implements Bridge<T> {
 
   private log(message: string): void {
     if (this.debug) {
-      // eslint-disable-next-line no-console
       console.debug(`[SecureBridge] ${message}`)
     }
   }
