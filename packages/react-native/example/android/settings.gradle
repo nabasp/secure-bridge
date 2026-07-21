@@ -1,0 +1,12 @@
+pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
+plugins { id("com.facebook.react.settings") }
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+rootProject.name = 'securebridge.reactnative.example'
+include ':app'
+includeBuild('../node_modules/@react-native/gradle-plugin')
+
+// DEMO ONLY: resolve the published Android host SDK (io.github.nabasp:securebridge,
+// referenced by @secure-bridge/react-native) from the local :securebridge module
+// via a composite build, so the example builds before any release is cut. Gradle
+// substitutes the dependency by matching its published coordinates.
+includeBuild('../../../../android')
