@@ -1,0 +1,14 @@
+# JitPack build config — secondary Android distribution channel alongside Maven
+# Central (io.github.nabasp:securebridge) and GitHub Packages.
+#
+# JitPack builds on-demand from a v* tag, so there is no workflow or secret to
+# manage here. Coordinates are GitHub-derived:
+#   com.github.nabasp.secure-bridge:securebridge:<tag>
+#
+# GPG signing is disabled (JitPack has no SIGNING_KEY). $VERSION is JitPack's
+# checked-out tag; passing it as VERSION_NAME keeps the produced POM/.module
+# version equal to the coordinate JitPack serves. See docs/RELEASING.md.
+jdk:
+  - openjdk17
+install:
+  - cd android && ./gradlew :securebridge:publishToMavenLocal -PVERSION_NAME=$VERSION -PRELEASE_SIGNING_ENABLED=false --no-configuration-cache --console=plain

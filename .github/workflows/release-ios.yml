@@ -70,9 +70,26 @@ jobs:
       - name: Build for iOS Device
         run: xcodebuild build -scheme SecureBridge -destination 'generic/platform=iOS'
 
+      # CocoaPods: `pod lib lint` uses local sources and needs no remote tag, so it
+      # validates on every run (tag or manual) alongside the SwiftPM checks above.
+      - name: Lint CocoaPods podspec
+        env:
+          POD_VERSION: ${{ steps.version.outputs.version }}
+        run: pod lib lint SecureBridge.podspec --allow-warnings
+
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}
+
+      # CocoaPods trunk publish. `pod trunk push` runs `pod spec lint` internally,
+      # which requires the pushed v* tag to already exist on GitHub — it does, since
+      # the tag push is what triggered this run. Only runs on a tag (not manual).
+      - name: Publish to CocoaPods trunk
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
+          POD_VERSION: ${{ steps.version.outputs.version }}
+        run: pod trunk push SecureBridge.podspec --allow-warnings

@@ -181,6 +181,22 @@ add the repo with a token that has `read:packages` (see
 [`android/securebridge/README.md`](../android/securebridge/README.md)) — which is
 why Maven Central is the primary channel.
 
+### JitPack (secondary, build-on-demand)
+
+[JitPack](https://jitpack.io/#nabasp/secure-bridge) is a convenience mirror: it
+builds the `:securebridge` module from a `v*` tag the first time a consumer
+requests it, serving it as **`com.github.nabasp.secure-bridge:securebridge:<version>`**
+(note the `com.github.…` group, distinct from the Maven Central
+`io.github.nabasp` group).
+
+There is **nothing to release and no secrets** — it is driven entirely by the
+existing tags. The build is configured by [`jitpack.yml`](../jitpack.yml) at the
+repo root: JDK 17, and `publishToMavenLocal` with `-PVERSION_NAME=$VERSION`
+(JitPack's checked-out tag, so the POM/`.module` version matches the served
+coordinate) and `-PRELEASE_SIGNING_ENABLED=false` (JitPack has no signing key).
+To pre-build/verify a tag, open the JitPack page above, pick the tag and click
+**Get it**. Maven Central remains the primary, signed channel.
+
 ## iOS — Swift Package Manager (source-based)
 
 The iOS library is distributed as **source** via SwiftPM. A root
@@ -213,6 +229,37 @@ or a failed resolution. You can also run it from the **Actions** tab.
 
 A pre-release tag must include the root `Package.swift`, so the first
 SwiftPM-installable version is the first tag cut after this change landed.
+
+### CocoaPods (secondary channel)
+
+The library is also published to the public **CocoaPods trunk** so Pods-based
+projects can consume it (`pod 'SecureBridge', '~> 0.2.0'`). The manifest is
+[`SecureBridge.podspec`](../SecureBridge.podspec) at the repo root; it ships the
+same sources as the Swift package, so the module (`import SecureBridge`) is
+identical. SwiftPM stays the primary path.
+
+The release runs inside [`ios-release.yml`](../.github/workflows/ios-release.yml):
+`pod lib lint` validates on every run (local sources, no tag needed), and
+`pod trunk push` publishes on a `v*` tag only. The podspec version is taken from
+`POD_VERSION` (the resolved tag version), so there is no version to hand-edit.
+
+One-time setup:
+
+1. **Register with trunk** from a machine with CocoaPods installed:
+
+   ```sh
+   pod trunk register nabasp06@gmail.com 'nabasp' --description='CI'
+   ```
+
+   Click the confirmation link in the email.
+
+2. **Store the session token as a secret.** Read it with `pod trunk me --verbose`
+   (the token under `~/.netrc` / the session list) and save it as the repository
+   secret **`COCOAPODS_TRUNK_TOKEN`** (Settings → Secrets and variables → Actions).
+
+> Pod names are **global** on the trunk. Before the first push, confirm the name
+> is free with `pod trunk info SecureBridge`; if it's taken, rename `s.name` in
+> the podspec (the Swift module name is unaffected).
 
 ### Why no XCFramework?
 
