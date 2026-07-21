@@ -1,0 +1,108 @@
+{
+  "name": "@secure-bridge/react-native",
+  "version": "0.1.0",
+  "description": "Secure Bridge for React Native — attach the secure, origin-bound native host onto a react-native-webview",
+  "license": "MIT",
+  "author": "Muhammed Nabas PM <nabasp06@gmail.com> (https://github.com/nabasp)",
+  "keywords": [
+    "secure-bridge",
+    "react-native",
+    "webview",
+    "bridge",
+    "native-bridge",
+    "security",
+    "ios",
+    "android"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nabasp/secure-bridge.git",
+    "directory": "packages/react-native"
+  },
+  "homepage": "https://github.com/nabasp/secure-bridge/tree/main/packages/react-native#readme",
+  "bugs": "https://github.com/nabasp/secure-bridge/issues",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "main": "./lib/module/index.js",
+  "types": "./lib/typescript/src/index.d.ts",
+  "exports": {
+    ".": {
+      "secure-bridge-react-native-source": "./src/index.tsx",
+      "types": "./lib/typescript/src/index.d.ts",
+      "default": "./lib/module/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "lib",
+    "android",
+    "ios",
+    "*.podspec",
+    "react-native.config.js",
+    "!ios/build",
+    "!android/build",
+    "!android/gradle",
+    "!android/gradlew",
+    "!android/gradlew.bat",
+    "!android/local.properties",
+    "!**/__tests__",
+    "!**/__fixtures__",
+    "!**/__mocks__",
+    "!**/.*"
+  ],
+  "scripts": {
+    "build": "bob build",
+    "prepare": "bob build",
+    "test": "jest",
+    "lint": "eslint src && tsc -p tsconfig.json",
+    "clean": "del-cli lib android/build"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": ">=0.72",
+    "react-native-webview": ">=13"
+  },
+  "devDependencies": {
+    "@jest/globals": "^29.7.0",
+    "@react-native-community/cli": "20.1.0",
+    "@react-native/babel-preset": "0.85.0",
+    "@react-native/jest-preset": "0.85.0",
+    "@types/react": "^19.2.0",
+    "del-cli": "^7.0.0",
+    "jest": "^29.7.0",
+    "react": "19.2.3",
+    "react-native": "0.85.0",
+    "react-native-builder-bob": "^0.43.0",
+    "react-test-renderer": "19.2.3",
+    "@types/react-test-renderer": "^19.1.0",
+    "typescript": "^5.8.3"
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      [
+        "module",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "modulePathIgnorePatterns": [
+      "<rootDir>/example/node_modules",
+      "<rootDir>/lib/"
+    ]
+  }
+}

@@ -29,11 +29,16 @@ public enum SecureBridge {
             if config.debug { NSLog("%@", message) }
         }
 
-        if webView.url != nil {
+        // `about:blank` is treated as "no content yet": it has no real origin
+        // (never in allowedOrigins) and runs no page scripts, and the isolated
+        // handler installed below persists across the next navigation. Wrappers
+        // like react-native-webview reset the view to about:blank on mount, so
+        // rejecting it would make attach-before-load impossible for them.
+        if let currentUrl = webView.url?.absoluteString, currentUrl != "about:blank" {
             throw BridgeError(
                 .configInvalid,
                 "SecureBridge.attach() must be called BEFORE loading content "
-                    + "(WKWebView is already at \(webView.url?.absoluteString ?? "")). "
+                    + "(WKWebView is already at \(currentUrl)). "
                     + "The origin-bound channel must exist before the page runs: "
                     + "attach first, then load()."
             )

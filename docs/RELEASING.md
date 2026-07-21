@@ -1,9 +1,17 @@
 # Releasing
 
 How the Secure Bridge packages are published: the **npm** packages
-(`@secure-bridge/core`, `@secure-bridge/web`, `@secure-bridge/react`), the
-**Android** library (Maven Central + GitHub Packages), and the **iOS** library
-(source-based Swift Package Manager).
+(`@secure-bridge/core`, `@secure-bridge/web`, `@secure-bridge/react`,
+`@secure-bridge/react-native`), the **Android** library (Maven Central + GitHub
+Packages), and the **iOS** library (source-based Swift Package Manager).
+
+> **React Native.** `@secure-bridge/react-native` is an npm package and rides the
+> Changesets release below (it is in the same `fixed` group, so it versions in
+> lockstep with the others). It ships thin native glue that binds to the
+> **published** native SDKs — its pinned versions (`secureBridgeVersion` in
+> `packages/react-native/android/build.gradle` and the `SecureBridge` pod
+> dependency in `SecureBridgeReactNative.podspec`) must match the `v*` tag cut for
+> the Android/iOS release. Bump them together with the version.
 
 ## npm — Trusted Publishing (OIDC)
 
@@ -31,8 +39,8 @@ Workflow: [`.github/workflows/release-npm.yml`](../.github/workflows/release-npm
    | Environment (optional) | _(leave blank)_   |
    | Allowed action         | `npm publish`     |
 
-   Do this for **all three** packages: `@secure-bridge/core`, `@secure-bridge/web`,
-   `@secure-bridge/react`.
+   Do this for **all four** packages: `@secure-bridge/core`, `@secure-bridge/web`,
+   `@secure-bridge/react`, `@secure-bridge/react-native`.
 
 3. **First-publish bootstrap (required).** npm cannot create a package's first
    version over OIDC, and a trusted publisher can only be added to a package that
@@ -43,12 +51,12 @@ Workflow: [`.github/workflows/release-npm.yml`](../.github/workflows/release-npm
    ```sh
    npm login   # member of the secure-bridge org
    pnpm build
-   for pkg in core web react; do
+   for pkg in core web react react-native; do
      ( cd "packages/$pkg" && npm publish "$(pnpm pack | tail -n1)" --access public )
    done
    ```
 
-   This creates all three at `0.1.0`; make the next CI release a bumped version
+   This creates all four at `0.1.0`; make the next CI release a bumped version
    (publishing over an existing version is rejected). After the packages exist,
    add the trusted publisher per the table above — every later release runs
    tokenless. The `nabasp` / `secure-bridge` / `release-npm.yml` values are

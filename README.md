@@ -7,16 +7,17 @@ opaque to the library.
 
 ## What's in this repo
 
-| Path                   | What it is                                                                                                                    |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `packages/core`        | `@secure-bridge/core` — platform-independent protocol (envelope, crypto orchestration, handshake, session, replay protection) |
-| `packages/web`         | `@secure-bridge/web` — browser SDK (WebCrypto, zero deps, ≤ 12 kB min+gzip)                                                   |
-| `packages/react`       | `@secure-bridge/react` — provider + hooks over the web SDK                                                                    |
-| `android/securebridge` | Android SDK (Kotlin, androidx.webkit `addWebMessageListener`)                                                                 |
-| `ios/SecureBridge`     | iOS SDK (Swift Package, WKScriptMessageHandler + CryptoKit)                                                                   |
-| `protocol-spec/`       | Normative wire format, handshake, crypto — plus cross-platform test vectors                                                   |
-| `examples/`            | React web demo + native demo apps                                                                                             |
-| `docs/`                | Error-code reference and guides                                                                                               |
+| Path                    | What it is                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core`         | `@secure-bridge/core` — platform-independent protocol (envelope, crypto orchestration, handshake, session, replay protection) |
+| `packages/web`          | `@secure-bridge/web` — browser SDK (WebCrypto, zero deps, ≤ 12 kB min+gzip)                                                   |
+| `packages/react`        | `@secure-bridge/react` — provider + hooks over the web SDK                                                                    |
+| `packages/react-native` | `@secure-bridge/react-native` — attach the native host onto a `react-native-webview` (`useSecureBridge`)                      |
+| `android/securebridge`  | Android SDK (Kotlin, androidx.webkit `addWebMessageListener`)                                                                 |
+| `ios/SecureBridge`      | iOS SDK (Swift Package, WKScriptMessageHandler + CryptoKit)                                                                   |
+| `protocol-spec/`        | Normative wire format, handshake, crypto — plus cross-platform test vectors                                                   |
+| `examples/`             | React web demo + native demo apps                                                                                             |
+| `docs/`                 | Error-code reference and guides                                                                                               |
 
 ## Development
 
@@ -50,7 +51,8 @@ See [protocol-spec/SPEC.md](protocol-spec/SPEC.md) for the normative protocol.
 ## Docs
 
 - Quick starts: [web](packages/web/README.md) · [React](packages/react/README.md) ·
-  [Android](android/securebridge/README.md) · [iOS](ios/SecureBridge/README.md)
+  [React Native](packages/react-native/README.md) · [Android](android/securebridge/README.md) ·
+  [iOS](ios/SecureBridge/README.md)
 - [Error reference](docs/errors) — one page per code, linked from every error's `docsUrl`
 - [Protocol spec](protocol-spec/SPEC.md) + [test vectors](protocol-spec/test-vectors)
   for third-party implementers

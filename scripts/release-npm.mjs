@@ -12,8 +12,9 @@
 import { execFileSync, execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
-// dependency order: core -> web -> react
-const dirs = ['packages/core', 'packages/web', 'packages/react']
+// dependency order: core -> web -> react -> react-native
+// (react-native has no internal dep; it binds to the published native SDKs.)
+const dirs = ['packages/core', 'packages/web', 'packages/react', 'packages/react-native']
 
 for (const dir of dirs) {
   const { name, version } = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'))

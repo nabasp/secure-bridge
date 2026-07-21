@@ -31,8 +31,13 @@ object SecureBridge {
         val config = BridgeConfig().apply(configure)
         config.validate { message -> if (config.debug) Log.w(TAG, message) }
 
+        // `about:blank` is treated as "no content yet": it has no real origin
+        // (never in allowedOrigins) and runs no page scripts, and the origin-bound
+        // channel registered below persists across the next navigation. Wrappers
+        // like react-native-webview reset the view to about:blank on mount, so
+        // rejecting it would make attach-before-load impossible for them.
         val currentUrl = webView.url
-        if (currentUrl != null) {
+        if (currentUrl != null && currentUrl != ABOUT_BLANK) {
             throw BridgeException(
                 ErrorCode.CONFIG_INVALID,
                 "SecureBridge.attach() must be called BEFORE loading content " +
@@ -66,4 +71,5 @@ object SecureBridge {
 
     internal const val CHANNEL_OBJECT_NAME = "SecureBridgeChannel"
     internal const val TAG = "SecureBridge"
+    private const val ABOUT_BLANK = "about:blank"
 }
