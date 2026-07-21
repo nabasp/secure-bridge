@@ -1,6 +1,6 @@
 {
   "name": "@secure-bridge/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Platform-independent Secure Bridge protocol: envelope, crypto orchestration, handshake, session, replay protection",
   "license": "MIT",
   "author": "Muhammed Nabas PM <nabasp06@gmail.com> (https://github.com/nabasp)",
