@@ -32,13 +32,11 @@ final class SecurityRulesTests: XCTestCase {
 
     func testNoLegacyEvaluateJavaScriptIntoPageWorld() throws {
         // Native → web delivery must target the isolated content world only.
-        for (path, content) in try sdkSources() {
-            if content.contains("evaluateJavaScript(") {
-                XCTAssertTrue(
-                    content.contains("in: .world(name: TransportScript.contentWorldName)"),
-                    "\(path): evaluateJavaScript must target the isolated content world"
-                )
-            }
+        for (path, content) in try sdkSources() where content.contains("evaluateJavaScript(") {
+            XCTAssertTrue(
+                content.contains("in: .world(name: TransportScript.contentWorldName)"),
+                "\(path): evaluateJavaScript must target the isolated content world"
+            )
         }
     }
 

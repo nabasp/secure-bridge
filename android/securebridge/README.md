@@ -40,6 +40,29 @@ dependencyResolutionManagement {
 
 </details>
 
+<details>
+<summary>Or from JitPack</summary>
+
+JitPack builds the library on demand from the release tag — handy while Maven
+Central finishes syncing, or for trying an unreleased tag. Note the different
+group (`com.github.nabasp.secure-bridge`, not `io.github.nabasp`):
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        maven { url = uri("https://jitpack.io") }
+    }
+}
+
+// build.gradle.kts
+dependencies {
+    implementation("com.github.nabasp.secure-bridge:securebridge:0.1.0")
+}
+```
+
+</details>
+
 ## Quick start
 
 ```kotlin

@@ -30,6 +30,17 @@ targets: [
 The package's `Package.swift` lives at the repository root (it reuses the sources
 under `ios/SecureBridge/`), so no extra configuration is needed. Requires iOS 14+.
 
+## Installation (CocoaPods)
+
+Add to your `Podfile` and run `pod install`:
+
+```ruby
+pod 'SecureBridge', '~> 0.1.0'
+```
+
+The pod ships the same sources as the Swift package; `import SecureBridge` is
+unchanged. SwiftPM remains the primary, recommended channel.
+
 ## Quick start
 
 ```swift
