@@ -1,0 +1,64 @@
+name: Validate React Native
+
+# Reusable: lint, typecheck, test, build and verify the @secure-bridge/react-native
+# package (JS + type surface). Called by pr-validation.yml. Publishes nothing.
+#
+# The native glue (Kotlin/Swift) is thin and binds to the already-validated host
+# SDKs (validated by reusable-validate-android.yml / -ios.yml). The example app's
+# full native build is a documented local/QA step (see packages/react-native
+# README + docs/RELEASING.md), not part of PR gating.
+
+on:
+  workflow_call:
+
+jobs:
+  react-native:
+    name: React Native — lint, test, build, verify
+    runs-on: ubuntu-latest
+    steps:
+      # checkout first so the local composite action (./.github/actions/...) resolves.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-js
+
+      # Static analysis (ESLint + tsc) — the package's own lint script.
+      - name: Lint + typecheck
+        run: pnpm --filter @secure-bridge/react-native lint
+
+      # Build the publishable JS + type definitions (react-native-builder-bob).
+      - name: Build
+        run: pnpm --filter @secure-bridge/react-native build
+
+      # Unit tests (the useSecureBridge hook).
+      - name: Unit tests
+        run: pnpm --filter @secure-bridge/react-native test
+
+      # Artifact validation: ensure the entry + types built and the tarball resolves
+      # (dry run — nothing is published) with the native folders included.
+      - name: Verify package artifacts
+        run: |
+          set -euo pipefail
+          for f in \
+            "packages/react-native/lib/module/index.js" \
+            "packages/react-native/lib/typescript/src/index.d.ts"; do
+            if [ ! -f "$f" ]; then
+              echo "::error::missing build artifact: $f"
+              exit 1
+            fi
+            echo "ok: $f"
+          done
+          pack_output="$(pnpm --filter @secure-bridge/react-native exec npm pack --dry-run 2>&1)"
+          echo "$pack_output"
+          for entry in "android/" "ios/" "SecureBridgeReactNative.podspec" "lib/"; do
+            echo "$pack_output" | grep -q "$entry" || {
+              echo "::error::npm pack is missing '$entry'"; exit 1; }
+          done
+
+      - name: Upload RN dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: react-native-dist
+          path: packages/react-native/lib
+          retention-days: 7

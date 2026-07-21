@@ -2,7 +2,14 @@
   "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "fixed": [["@secure-bridge/core", "@secure-bridge/web", "@secure-bridge/react"]],
+  "fixed": [
+    [
+      "@secure-bridge/core",
+      "@secure-bridge/web",
+      "@secure-bridge/react",
+      "@secure-bridge/react-native"
+    ]
+  ],
   "linked": [],
   "access": "public",
   "baseBranch": "main",

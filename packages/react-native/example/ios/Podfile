@@ -1,0 +1,48 @@
+# Resolve react_native_pods.rb with node to allow for hoisting
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native/scripts/react_native_pods.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
+
+# DEMO ONLY: the repo-root SecureBridge.podspec reads its version from
+# ENV['POD_VERSION'] (defaulting to 0.0.0). @secure-bridge/react-native's podspec
+# pins `SecureBridge ~> <its own version>`, so set POD_VERSION to the RN package
+# version here to keep the local path pod compatible before any release is cut.
+require 'json'
+ENV['POD_VERSION'] ||= JSON.parse(
+  File.read(File.join(__dir__, '..', '..', 'package.json'))
+)['version']
+
+platform :ios, min_ios_version_supported
+prepare_react_native_project!
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+end
+
+target 'ReactNativeExample' do
+  config = use_native_modules!
+
+  # DEMO ONLY: resolve the iOS host SDK pod from the repo-root podspec so the
+  # example builds before the `SecureBridge` pod is published to CocoaPods trunk.
+  # (`@secure-bridge/react-native`'s podspec depends on `SecureBridge`.)
+  pod 'SecureBridge', :path => '../../../..'
+
+  use_react_native!(
+    :path => config[:reactNativePath],
+    # An absolute path to your application root.
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  post_install do |installer|
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
+    )
+  end
+end

@@ -59,4 +59,19 @@ class AttachTest {
             assertTrue(e.message!!.contains("BEFORE loading content"))
         }
     }
+
+    @Test
+    fun attachAtAboutBlankIsTreatedAsNotLoaded() {
+        // Wrappers (e.g. react-native-webview) reset the view to about:blank on
+        // mount. attach() must NOT reject that as an ordering violation — it should
+        // pass the URL check and proceed (here reaching the platform-channel check).
+        val view = webView()
+        view.loadUrl("about:blank")
+        try {
+            SecureBridge.attach(view) { allowedOrigins = listOf("https://app.company.com") }
+            fail("expected UNSUPPORTED_PLATFORM_CHANNEL (past the URL check)")
+        } catch (e: BridgeException) {
+            assertEquals(ErrorCode.UNSUPPORTED_PLATFORM_CHANNEL, e.code)
+        }
+    }
 }

@@ -1,0 +1,65 @@
+buildscript {
+  ext.SecureBridgeRN = [
+    kotlinVersion: "2.0.21",
+    minSdkVersion: 24,
+    compileSdkVersion: 36,
+    // Version of the published native SDK this glue binds to. In the in-repo
+    // example a composite build substitutes it with the local :securebridge.
+    secureBridgeVersion: "0.1.0"
+  ]
+
+  ext.getExtOrDefault = { prop ->
+    if (rootProject.ext.has(prop)) {
+      return rootProject.ext.get(prop)
+    }
+
+    return SecureBridgeRN[prop]
+  }
+
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  dependencies {
+    classpath "com.android.tools.build:gradle:8.7.2"
+    // noinspection DifferentKotlinGradleVersion
+    classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${getExtOrDefault('kotlinVersion')}"
+  }
+}
+
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+
+// NOTE: deliberately NOT applying the "com.facebook.react" plugin. This is a
+// backward-compatible legacy module with no codegen spec of its own; with the
+// plugin (and no codegenConfig) it would run New-Architecture codegen over the
+// sibling react-native-webview spec and bundle RNCWebViewManagerDelegate into
+// this AAR, causing a duplicate-class dex merge failure in the consuming app.
+// The module autolinks via react-native.config.js and runs on the New
+// Architecture through the interop layer, so no codegen is needed here.
+
+android {
+  namespace "dev.securebridge.reactnative"
+
+  compileSdkVersion getExtOrDefault("compileSdkVersion")
+
+  defaultConfig {
+    minSdkVersion getExtOrDefault("minSdkVersion")
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
+
+dependencies {
+  implementation "com.facebook.react:react-android"
+
+  // The Secure Bridge Android host SDK (published to Maven Central). The example
+  // app substitutes this with the local :securebridge module via a composite build.
+  implementation "io.github.nabasp:securebridge:${getExtOrDefault('secureBridgeVersion')}"
+  implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1"
+}

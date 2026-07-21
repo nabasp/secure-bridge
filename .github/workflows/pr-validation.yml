@@ -30,6 +30,7 @@ jobs:
       js: ${{ steps.filter.outputs.js }}
       android: ${{ steps.filter.outputs.android }}
       ios: ${{ steps.filter.outputs.ios }}
+      rn: ${{ steps.filter.outputs.rn }}
       spec: ${{ steps.filter.outputs.spec }}
     steps:
       - uses: actions/checkout@v4
@@ -55,6 +56,8 @@ jobs:
               - 'ios/**'
               - 'Package.swift'
               - '.swiftlint.yml'
+            rn:
+              - 'packages/react-native/**'
             spec:
               - 'protocol-spec/**'
 
@@ -76,6 +79,12 @@ jobs:
     if: needs.changes.outputs.ios == 'true' || needs.changes.outputs.spec == 'true'
     uses: ./.github/workflows/reusable-validate-ios.yml
 
+  react-native:
+    name: React Native
+    needs: changes
+    if: needs.changes.outputs.rn == 'true'
+    uses: ./.github/workflows/reusable-validate-react-native.yml
+
   vectors:
     name: Vectors
     needs: changes
@@ -89,19 +98,20 @@ jobs:
   validate:
     name: PR validation passed
     if: always()
-    needs: [changes, js, android, ios, vectors]
+    needs: [changes, js, android, ios, react-native, vectors]
     runs-on: ubuntu-latest
     steps:
       - name: Gate on required jobs
         run: |
           set -euo pipefail
-          for job in changes js android ios vectors; do
+          for job in changes js android ios react-native vectors; do
             case "$job" in
-              changes) result='${{ needs.changes.result }}' ;;
-              js)      result='${{ needs.js.result }}' ;;
-              android) result='${{ needs.android.result }}' ;;
-              ios)     result='${{ needs.ios.result }}' ;;
-              vectors) result='${{ needs.vectors.result }}' ;;
+              changes)      result='${{ needs.changes.result }}' ;;
+              js)           result='${{ needs.js.result }}' ;;
+              android)      result='${{ needs.android.result }}' ;;
+              ios)          result='${{ needs.ios.result }}' ;;
+              react-native) result='${{ needs.react-native.result }}' ;;
+              vectors)      result='${{ needs.vectors.result }}' ;;
             esac
             echo "$job: $result"
             if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
